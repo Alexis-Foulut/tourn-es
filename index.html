@@ -454,10 +454,35 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'tournees_v1', CUR = 'tournee_en_cours', SND = 'tournees_voix', THEME = 'tournees_theme', SITES = 'tournees_sites';
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d } catch (e) { return d } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { toast('Mémoire pleine : sauvegarde puis supprime d\'anciennes tournées') } };
+// Les tournées vont dans IndexedDB : beaucoup plus de place que localStorage (~5 Mo).
+// Au premier lancement, celles de localStorage y sont recopiées, puis localStorage est libéré.
+const DB = {db: null, ok: false, loaded: !('indexedDB' in window)};
+const idbOpen = () => new Promise((res, rej) => { const r = indexedDB.open('mes-tournees', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) });
+const idbGet = k => new Promise((res, rej) => { const q = DB.db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error) });
+const idbPut = (k, v) => new Promise((res, rej) => { const tx = DB.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error) });
+const lsSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { toast('Mémoire pleine : sauvegarde puis supprime d\'anciennes tournées') } };
+const save = (k, v) => {
+  if (k === KEY && DB.ok) { try { idbPut(KEY, v).catch(() => { DB.ok = false; lsSave(k, v) }) } catch (e) { DB.ok = false; lsSave(k, v) } return }
+  lsSave(k, v);
+};
 let tours = load(KEY, []);
+(async () => {
+  if (DB.loaded) return;
+  try {
+    DB.db = await idbOpen();
+    const saved = await idbGet(KEY), mem = new Set(tours.map(t => t.id));
+    const extra = (Array.isArray(saved) ? saved : []).filter(t => t && !mem.has(t.id));
+    tours.push(...extra); fixTours();
+    await idbPut(KEY, tours); DB.ok = true;
+    localStorage.removeItem(KEY); // seulement une fois la copie réussie
+  } catch (e) {}
+  DB.loaded = true;
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // le téléphone ne doit pas les effacer tout seul
+  if ($('#s-home').classList.contains('on')) goHome();
+})();
 let sites = load(SITES, {});
-for (const t of tours) { t.notes = t.notes || []; t.marks = t.marks || []; t.kind = normKind(t.kind); if (!t.streets || Array.isArray(t.streets)) t.streets = {} }
+function fixTours() { for (const t of tours) { t.notes = t.notes || []; t.marks = t.marks || []; t.kind = normKind(t.kind); if (!t.streets || Array.isArray(t.streets)) t.streets = {} } }
+fixTours();
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3400) }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1166,7 +1191,8 @@ function goHome() {
   $('#summary').hidden = tours.length > 0;
   $('#homeSub').textContent = tours.length ? tours.length + ' tournée' + (tours.length > 1 ? 's' : '') + ' enregistrée' + (tours.length > 1 ? 's' : '') : 'Bienvenue';
   const list = $('#list');
-  if (!tours.length) list.innerHTML = `<div class="empty">${ico('route')}<b>Aucune tournée pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant la boîte.</div>`;
+  if (!tours.length && !DB.loaded) list.innerHTML = '';
+  else if (!tours.length) list.innerHTML = `<div class="empty">${ico('route')}<b>Aucune tournée pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant la boîte.</div>`;
   else list.innerHTML = tours.slice().sort((a, b) => b.created - a.created).map(t => {
     const n2 = nTours(t);
     return `<button class="tour" data-id="${esc(t.id)}">${thumb(t)}<div><div class="t-name">${kindBadges(t)}<span class="n">${esc(t.name)}</span></div><div class="t-meta">${esc(fmtDate(t.created))}${t.from ? ' · de ' + esc(t.from) : ''}</div><div class="t-chips"><span>${ico('route')}${fmtD(t.distance)}</span><span>${ico('clock')}${fmtH(t.activeMs)}</span>${t.marks.length ? `<span>${ico('layers')}${n2} tour${n2 > 1 ? 's' : ''}</span>` : ''}${t.notes.length ? `<span>${ico('pin')}${t.notes.length}</span>` : ''}</div></div>${ico('chev', 'i chev')}</button>`;
@@ -1594,8 +1620,10 @@ $('#vRename').onclick = async () => {
   if (r === 'ok' && v) { cur.name = v.slice(0, 60); refresh() }
 };
 $('#vDelete').onclick = async () => {
-  if (await confirmBox('Supprimer cette tournée ?', `« ${cur.name} » sera effacée définitivement de ce téléphone.`, 'Supprimer', 'g')) {
-    tours = tours.filter(t => t !== cur); save(KEY, tours); stopReplay(); goHome(); toast('Tournée supprimée');
+  const t = cur, shared = t.shared && team;
+  if (await confirmBox('Supprimer cette tournée ?', `« ${t.name} » sera effacée définitivement de ce téléphone${shared ? ' et retirée de l\'équipe' : ''}.`, 'Supprimer', 'g')) {
+    tours = tours.filter(x => x !== t); save(KEY, tours); stopReplay(); goHome(); toast('Tournée supprimée');
+    if (shared) sb('supprimer_tournee', {c: team.code, tid: t.id}).then(() => toast('Tournée supprimée, aussi pour l\'équipe')).catch(e => toast('Supprimée ici, mais pas pour l\'équipe : ' + sbErr(e)));
   }
 };
 
