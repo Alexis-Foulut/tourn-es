@@ -2027,6 +2027,12 @@ function stopGuide() { guide = null; clearInterval(simT); simT = null; stopWatch
 $('#gStop').onclick = async () => { if (await confirmBox('Arrêter le guidage ?', 'Tu reviendras à la fiche de la tournée.', 'Arrêter', 'g')) stopGuide() };
 $('#gMore').onclick = () => { $('#s-guide').classList.toggle('min'); setTimeout(placeFab, 300) };
 
+/* ---------- hors ligne ---------- */
+// sw.js garde l'appli et les morceaux de carte déjà vus : elle s'ouvre et enregistre sans réseau.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+addEventListener('offline', () => toast('Pas de réseau : l\'appli continue de marcher (GPS, enregistrement, guidage)'));
+addEventListener('online', () => toast('Réseau revenu'));
+
 /* ---------- démarrage ---------- */
 const pending = load(CUR, null);
 if (pending && Array.isArray(pending.segments)) { rec = pending; openRec(); toast('Tournée en cours reprise') }
