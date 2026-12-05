@@ -797,7 +797,7 @@ paintTheme();
 
 /* ---------- carte ---------- */
 const map = L.map('map', {zoomControl: false}).setView([46.16, -1.15], 12);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxNativeZoom: 18, maxZoom: 20, keepBuffer: 3, attribution: '© OpenStreetMap'}).addTo(map);
+const baseTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxNativeZoom: 18, maxZoom: 20, keepBuffer: 3, attribution: '© OpenStreetMap'}).addTo(map);
 const trackL = L.layerGroup().addTo(map), arrowL = L.layerGroup().addTo(map), siteL = L.layerGroup().addTo(map), noteL = L.layerGroup().addTo(map), extraL = L.layerGroup().addTo(map);
 let me = null, meAcc = null, follow = true;
 const pinIcon = (txt, bg) => L.divIcon({className: '', html: `<div class="pin" style="background:${bg}">${txt}</div>`, iconSize: [30, 30], iconAnchor: [15, 15]});
@@ -2029,7 +2029,11 @@ $('#gMore').onclick = () => { $('#s-guide').classList.toggle('min'); setTimeout(
 
 /* ---------- hors ligne ---------- */
 // sw.js garde l'appli et les morceaux de carte déjà vus : elle s'ouvre et enregistre sans réseau.
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // Dès que sw.js prend la main (1er lancement), on redemande la carte affichée pour qu'elle soit gardée.
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.onLine) baseTiles.redraw() });
+}
 addEventListener('offline', () => toast('Pas de réseau : l\'appli continue de marcher (GPS, enregistrement, guidage)'));
 addEventListener('online', () => toast('Réseau revenu'));
 

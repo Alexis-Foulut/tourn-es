@@ -74,15 +74,31 @@ async function tile(req) {
   if (fresh) return hit;
   try {
     const r = await corsFetch(req.url);
-    if (!r.ok) return hit || r;
+    if (!r.ok) return hit || (await parentTile(cache, req.url)) || r;
     const blob = await r.blob();
     const saved = new Response(blob, {headers: {'Content-Type': r.headers.get('Content-Type') || 'image/png', 'x-saved': String(Date.now())}});
     await cache.put(req.url, saved.clone());
     if (++puts % 50 === 0) trimTiles(cache);
     return saved;
   } catch (e) {
-    return hit || Response.error();
+    return hit || (await parentTile(cache, req.url)) || Response.error();
   }
+}
+// Hors ligne, morceau jamais vu à ce zoom : on agrandit le bon coin d'un morceau gardé à un zoom plus faible.
+async function parentTile(cache, url) {
+  const m = url.match(/\/(\d+)\/(\d+)\/(\d+)\.png/); if (!m || typeof OffscreenCanvas === 'undefined') return null;
+  const [z, x, y] = m.slice(1).map(Number);
+  for (let d = 1; d <= 7 && z - d >= 0; d++) {
+    const px = x >> d, py = y >> d, hit = await cache.match(`https://tile.openstreetmap.org/${z - d}/${px}/${py}.png`);
+    if (!hit) continue;
+    try {
+      const bmp = await createImageBitmap(await hit.blob()), n = 1 << d, s = 256 / n;
+      const c = new OffscreenCanvas(256, 256), g = c.getContext('2d');
+      g.drawImage(bmp, (x - px * n) * s, (y - py * n) * s, s, s, 0, 0, 256, 256);
+      return new Response(await c.convertToBlob({type: 'image/png'}), {headers: {'Content-Type': 'image/png'}});
+    } catch (e) { return null }
+  }
+  return null;
 }
 async function trimTiles(cache) {
   const keys = await cache.keys();
