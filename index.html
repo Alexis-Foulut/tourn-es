@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f4f3" id="themeColor">
+<meta name="theme-color" content="#eef3f7" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,21 +19,20 @@ document.documentElement.dataset.theme=d?'dark':'light';})();
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: outil de terrain sobre et soigné, lisible d'un coup d'œil, au pouce, avec des gants
-   IDEA: le tableau de bord d'un camion-benne moderne : vert profond, jaune signalisation, surfaces calmes
-   PICTURE: la carte plein écran ; le tracé coloré par étape (trajets gris, tour 1 orange, tour 2 bleu)
-   COLOUR and TYPE: vert #0f3b2e, jaune #ffcf1a, orange #ff7a1a, bleu #2f7bff ; Inter Tight + Inter
-   LAYOUT: barre flottante en haut, panneau repliable en bas, un seul geste principal par écran */
-:root{--g:#0f3b2e;--y:#ffcf1a;--o:#ff7a1a;--r:#e5484d;--ok:#1fa463;--b:#2f7bff;--gr:#8d9a94;
-  --bg:#f2f4f3;--card:#ffffff;--glass:rgba(255,255,255,.88);--soft:#f1f4f2;--ink:#0e1a16;--mute:#66756f;--line:rgba(14,26,22,.09);--shadow:0 10px 30px rgba(14,26,22,.14),0 2px 6px rgba(14,26,22,.06)}
-:root[data-theme=dark]{--bg:#0a110e;--card:#121b17;--glass:rgba(18,27,23,.88);--soft:#1a2520;--ink:#ecf2ef;--mute:#8fa098;--line:rgba(255,255,255,.08);--shadow:0 10px 30px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3)}
+/* AMBIANCE : inspirée des applis de navigation grand public (style Waze, sans logo ni personnage) :
+   carte claire et douce, accents bleu ciel, gros boutons ronds blancs, coins très arrondis, police ronde (Nunito).
+   Couleurs métier gardées : tour 1 orange, tour 2 bleu, CS jaune (poubelles jaunes).
+   COULEURS : bleu nuit #1f2a37, bleu ciel #18b4ff, orange #ff7a1a, bleu #2f7bff */
+:root{--g:#1f2a37;--y:#18b4ff;--o:#ff7a1a;--r:#e5484d;--ok:#1fa463;--b:#2f7bff;--gr:#8d9a94;
+  --bg:#eef3f7;--card:#ffffff;--glass:rgba(255,255,255,.95);--soft:#eef2f6;--ink:#1f2a37;--mute:#6b7b8c;--line:rgba(31,42,55,.10);--shadow:0 8px 24px rgba(31,42,55,.16),0 2px 6px rgba(31,42,55,.08)}
+:root[data-theme=dark]{--bg:#121a22;--card:#1b2530;--glass:rgba(27,37,48,.94);--soft:#243140;--ink:#eef4fa;--mute:#91a3b5;--line:rgba(255,255,255,.08);--shadow:0 10px 30px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3)}
 :root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{font:16px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+body{font:600 16px/1.45 Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-user-select:none;user-select:none}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -41,31 +40,32 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
 #map{position:fixed;inset:0;z-index:0;background:var(--bg)}
+:root:not([data-theme=dark]) .leaflet-tile-pane{filter:saturate(.5) brightness(1.06) contrast(.9)}
 :root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.86) saturate(.55)}
 .leaflet-control-attribution{font-size:10px;background:var(--glass)!important;color:var(--mute)!important;border-radius:8px 0 0 0}
 .leaflet-control-attribution a{color:var(--mute)!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
-.leaflet-popup-content{margin:10px 14px;font:14px/1.4 Inter,sans-serif}
+.leaflet-popup-content{margin:10px 14px;font:600 14px/1.4 Nunito,sans-serif}
 .noarrows .arw{display:none}
 
-.top{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;z-index:600;height:56px;display:flex;align-items:center;gap:6px;padding:0 6px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:var(--shadow);max-width:640px;margin:0 auto}
-.top h1{font:700 18px/1.1 "Inter Tight",sans-serif;margin:0 0 0 6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
-.logo{width:36px;height:36px;border-radius:11px;background:var(--g);color:var(--y);display:grid;place-items:center;flex:none;margin-left:4px}
+.top{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;z-index:600;height:56px;display:flex;align-items:center;gap:6px;padding:0 6px;border-radius:28px;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:var(--shadow);max-width:640px;margin:0 auto}
+.top h1{font:700 18px/1.1 Nunito,sans-serif;margin:0 0 0 6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--g);color:var(--y);display:grid;place-items:center;flex:none;margin-left:4px}
 .logo svg{width:20px;height:20px}
-.ib{width:44px;height:44px;flex:none;border:0;border-radius:13px;background:transparent;display:grid;place-items:center;color:var(--ink)}
+.ib{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;color:var(--ink)}
 .ib:active{background:var(--soft)}
 
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.16);padding:0 18px calc(env(safe-area-inset-bottom) + 18px);max-height:68vh;overflow:auto;display:none;max-width:640px;margin:0 auto;overscroll-behavior:contain;transition:max-height .28s ease}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--card);border-radius:30px 30px 0 0;box-shadow:0 -8px 30px rgba(31,42,55,.16);padding:0 18px calc(env(safe-area-inset-bottom) + 18px);max-height:68vh;overflow:auto;display:none;max-width:640px;margin:0 auto;overscroll-behavior:contain;transition:max-height .28s ease}
 .sheet.on{display:block}
 .sheet.min{max-height:calc(env(safe-area-inset-bottom) + 132px);overflow:hidden}
 .grab{display:block;width:100%;height:28px;border:0;position:sticky;top:0;z-index:2;background:var(--card)}
 .grab::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0;box-shadow:inset 0 0 0 9px var(--line)}
-h2{font:800 26px/1.1 "Inter Tight",sans-serif;margin:0 0 4px;letter-spacing:-.02em}
+h2{font:900 28px/1.1 Nunito,sans-serif;margin:0 0 4px;letter-spacing:-.02em}
 .sub{color:var(--mute);font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 18px;border-radius:16px;border:0;font-weight:700;font-size:16px;width:100%;transition:transform .12s;text-align:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 20px;border-radius:999px;border:0;font-weight:700;font-size:16px;width:100%;transition:transform .12s;text-align:center}
 .btn:active{transform:scale(.98)}
-.btn.y{background:var(--y);color:#1d1600;box-shadow:0 6px 18px rgba(255,207,26,.35)}
+.btn.y{background:linear-gradient(180deg,#45c9ff,#12a6f0);color:#fff;box-shadow:0 8px 20px rgba(24,180,255,.35),inset 0 1px 0 rgba(255,255,255,.35)}.hsub{margin:-2px 0 14px;color:var(--mute);font-weight:700}
 .btn.g{background:var(--g);color:#fff}
 .btn.soft{background:var(--soft)}
 .btn.danger{background:transparent;color:var(--r);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--r) 35%,transparent)}
@@ -75,11 +75,11 @@ h2{font:800 26px/1.1 "Inter Tight",sans-serif;margin:0 0 4px;letter-spacing:-.02
 .summary{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 11px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap;border:0}
 .pill b{color:var(--ink)}
-.kind{display:inline-flex;align-items:center;justify-content:center;font:800 11px/1 "Inter Tight",sans-serif;letter-spacing:.02em;padding:5px 8px;border-radius:7px;border:0;white-space:nowrap}
-.kind.OM{background:#5d6b65;color:#fff}.kind.CS{background:var(--y);color:#1d1600}
-.list{display:grid;gap:10px;margin:16px 0 8px}
-.tour{display:grid;grid-template-columns:60px minmax(0,1fr) 20px;gap:14px;align-items:center;text-align:left;padding:10px 12px 10px 10px;border-radius:20px;border:0;background:var(--soft);width:100%}
-.thumb{width:60px;height:60px;border-radius:15px;background:var(--card);display:block}
+.kind{display:inline-flex;align-items:center;justify-content:center;font:900 11px/1 Nunito,sans-serif;letter-spacing:.02em;padding:5px 9px;border-radius:99px;border:0;white-space:nowrap}
+.kind{flex:none}.kind.OM{background:#5d6b65;color:#fff}.kind.CS{background:#ffcf1a;color:#3a2e00}.kind.COM{background:#fff;color:#4a5752;box-shadow:inset 0 0 0 2px #5d6b65}.kind.CCS{background:#fff;color:#8a6d00;box-shadow:inset 0 0 0 2px #ffcf1a}:root[data-theme=dark] .kind.COM,:root[data-theme=dark] .kind.CCS{background:transparent;color:var(--ink)}
+.list{display:grid;gap:0;margin:14px 0 8px}
+.tour{display:grid;grid-template-columns:56px minmax(0,1fr) 20px;gap:14px;align-items:center;text-align:left;padding:12px 6px;border-radius:0;border:0;border-bottom:1px solid var(--line);background:transparent;width:100%}.tour:active{background:var(--soft)}
+.thumb{width:56px;height:56px;border-radius:50%;background:var(--soft);display:block}
 .t-name{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:7px}
 .t-name span.n{overflow:hidden;text-overflow:ellipsis}
 .t-meta{color:var(--mute);font-size:13px;margin:1px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -88,7 +88,7 @@ h2{font:800 26px/1.1 "Inter Tight",sans-serif;margin:0 0 4px;letter-spacing:-.02
 .t-chips svg{width:14px;height:14px;color:var(--mute)}
 .chev{color:var(--mute)}
 .empty{padding:26px 12px 10px;text-align:center;color:var(--mute)}
-.empty svg{width:64px;height:64px;color:var(--o);margin-bottom:8px}
+.empty svg{width:64px;height:64px;color:var(--y);margin-bottom:8px}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .links{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:6px}
 .link{background:none;border:0;color:var(--mute);min-height:44px;padding:0;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
@@ -108,14 +108,15 @@ h2{font:800 26px/1.1 "Inter Tight",sans-serif;margin:0 0 4px;letter-spacing:-.02
 .bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:9px}.bars i:nth-child(3){height:13px}
 .bars.q3 i{background:var(--ok)}.bars.q2 i:nth-child(-n+2){background:#e0a800}.bars.q1 i:nth-child(1){background:var(--r)}
 .field label,.lbl{display:block;font-weight:600;font-size:13px;color:var(--mute);margin:0 0 6px}
-input[type=text],textarea{width:100%;min-height:54px;border-radius:16px;border:0;background:var(--soft);padding:0 16px;font-size:17px}
-textarea{padding:14px 16px;min-height:84px;resize:none;font-size:16px}
+input[type=text],textarea{width:100%;min-height:54px;border-radius:999px;border:0;background:var(--soft);padding:0 16px;font-size:17px}
+textarea{padding:14px 18px;min-height:84px;resize:none;font-size:16px;border-radius:22px}
 input[type=text]:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--y)}
-.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:none;min-height:44px;border-radius:11px;font-size:14px;font-weight:700;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;white-space:nowrap}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:74px;padding:12px 14px;border:0;border-radius:20px;background:var(--soft);color:var(--ink);font:800 14.5px/1.15 Nunito,sans-serif;text-align:left;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .15s,background .15s}.kgrid button.on{background:var(--card);box-shadow:inset 0 0 0 2.5px var(--y),0 6px 16px rgba(24,180,255,.18)}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;min-height:44px;border-radius:999px;font-size:14px;font-weight:700;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;white-space:nowrap}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.recName{font:700 18px/1.2 "Inter Tight",sans-serif;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
-.timer{font:800 clamp(50px,15vw,66px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;text-align:center;margin:12px 0 6px}
+.recName{font:700 18px/1.2 Nunito,sans-serif;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.timer{font:800 clamp(50px,15vw,66px)/1 Nunito,sans-serif;letter-spacing:-.03em;text-align:center;margin:12px 0 6px}
 .mini{display:flex;justify-content:center;gap:18px;color:var(--mute);font-size:14px;margin-bottom:14px;flex-wrap:wrap}
 .mini b{color:var(--ink);font-weight:700}
 .ctrl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
@@ -123,7 +124,7 @@ input[type=text]:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 2px va
 .side span.c{width:54px;height:54px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
 .side.stop span.c{color:var(--r)}
 .side[disabled]{visibility:hidden}
-.big{width:84px;height:84px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--y);color:#1d1600;box-shadow:0 10px 26px rgba(255,207,26,.45);transition:transform .12s}
+.big{width:84px;height:84px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--y);color:#fff;box-shadow:0 10px 26px rgba(24,180,255,.45);transition:transform .12s}
 .big:active{transform:scale(.95)}
 .big.p{background:var(--o);color:#fff;box-shadow:0 10px 26px rgba(255,122,26,.4)}
 .big svg{width:32px;height:32px;fill:currentColor;stroke:none}
@@ -137,12 +138,12 @@ input[type=text]:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 2px va
 .hint svg{width:16px;height:16px;margin-top:1px}
 
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
-.stat{background:var(--soft);border-radius:16px;padding:12px 10px}
-.stat b{display:block;font:800 clamp(19px,5.6vw,24px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.stat{background:var(--soft);border-radius:20px;padding:12px 10px}
+.stat b{display:block;font:800 clamp(19px,5.6vw,24px)/1.1 Nunito,sans-serif;letter-spacing:-.02em;white-space:nowrap}
 .stat span{font-size:12.5px;color:var(--mute)}
-.card{background:var(--soft);border-radius:18px;padding:12px 14px;margin-top:12px}
-.card h3{font:700 15px/1.2 "Inter Tight",sans-serif;margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.card h3 small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.card{background:var(--soft);border-radius:22px;padding:12px 14px;margin-top:12px}
+.card h3{font:700 15px/1.2 Nunito,sans-serif;margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 small{font:600 13px Nunito,sans-serif;color:var(--mute)}
 .frise{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 10px;gap:2px}
 .frise i{display:block;height:100%;min-width:3px}
 .frise i.trajet{background:repeating-linear-gradient(90deg,var(--gr) 0 6px,transparent 6px 9px)}
@@ -155,9 +156,9 @@ input[type=text]:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 2px va
 .ph .pl small{display:block;font-weight:500;color:var(--mute);font-size:12px}
 .ph .pv{font-size:13px;color:var(--mute);text-align:right}
 .ph .pv b{color:var(--ink);font-weight:700}
-#pbar{position:fixed;left:12px;right:12px;z-index:595;max-width:616px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
-#pbar button{width:46px;height:46px;flex:none;border:0;border-radius:14px;background:var(--soft);color:var(--ink);display:grid;place-items:center;font:800 14px "Inter Tight",sans-serif}
-#pbar button.pp{background:var(--g);color:#fff;border-radius:50%}
+#pbar{position:fixed;left:12px;right:12px;z-index:595;max-width:616px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+#pbar button{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center;font:800 14px Nunito,sans-serif}
+#pbar button.pp{background:var(--y);color:#fff;border-radius:50%}
 #pbar button.pp svg{width:20px;height:20px;fill:currentColor;stroke:none}
 #pbar .pinfo{flex:1;min-width:0;display:grid;line-height:1.25;padding-left:4px}
 #pbar .pinfo b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:7px}
@@ -165,26 +166,32 @@ input[type=text]:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 2px va
 #pbar .pinfo span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .legend{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute);margin:-2px 0 12px}
 .legend i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffcf1a,#ff7a1a,#e5484d,#9b3fd1,#4b3bd6)}
-.snaprow{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}.snaprow .place{background:var(--soft)}.snaprow .place.on{background:var(--ink);color:var(--bg)}.snaprow small{color:var(--mute);font-size:12.5px}
+.snaprow{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}.snaprow .place{background:var(--soft)}.snaprow .place.on{background:var(--y);color:#fff}.snaprow small{color:var(--mute);font-size:12.5px}
 .filters{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
 .filters button{flex:none;border:0;min-height:38px;padding:0 13px;border-radius:99px;background:var(--soft);font-weight:700;font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:7px}
 .filters button i{width:10px;height:10px;border-radius:50%}
-.filters button.on{background:var(--ink);color:var(--bg)}
+.filters button.on{background:var(--y);color:#fff}
 .replay{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
-.rp{width:48px;height:48px;border-radius:50%;border:0;background:var(--g);color:#fff;display:grid;place-items:center}
+.rp{width:48px;height:48px;border-radius:50%;border:0;background:var(--y);color:#fff;display:grid;place-items:center}
 .rp svg{width:20px;height:20px;fill:currentColor;stroke:none}
-input[type=range]{width:100%;accent-color:var(--o);height:44px}
+input[type=range]{width:100%;accent-color:var(--y);height:44px}
 .rpRow{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap}
-.speed{display:flex;background:var(--card);border-radius:12px;padding:3px}
-.speed button{border:0;background:none;min-height:36px;min-width:44px;border-radius:9px;font-size:13px;font-weight:700;color:var(--mute)}
+.speed{display:flex;background:var(--card);border-radius:999px;padding:3px}
+.speed button{border:0;background:none;min-height:36px;min-width:44px;border-radius:999px;font-size:13px;font-weight:700;color:var(--mute)}
 .speed button.on{background:var(--soft);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.place{border:0;background:var(--card);min-height:40px;padding:0 12px;border-radius:12px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.place{border:0;background:var(--card);min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 .place svg{width:16px;height:16px}
 .marks{display:grid;gap:6px;margin-top:10px}
 .mk{display:grid;grid-template-columns:30px minmax(0,1fr) 40px;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:6px 4px 6px 8px;font-size:14px}
+.tmlist{display:grid;gap:8px;margin:0 0 14px}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:8px 8px 8px 12px}
+.tm .t-name{display:flex;gap:6px;align-items:center;font-weight:800}.tm .t-name .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.tm button{border:0;border-radius:12px;min-height:40px;padding:0 12px;font:800 14px Nunito,sans-serif;background:var(--y);color:#fff}
+.tm .ok{color:var(--mute);font-size:13px;font-weight:700;padding:0 6px}
 .mk .ml{font-weight:600}.mk .ml small{display:block;color:var(--mute);font-weight:500;font-size:12px}
 .mk button,.note button{width:40px;height:40px;border:0;background:none;color:var(--mute);border-radius:10px;display:grid;place-items:center}
-.mdot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font:800 13px "Inter Tight",sans-serif;flex:none}
+.mdot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font:800 13px Nunito,sans-serif;flex:none}
 details.card summary{list-style:none;cursor:pointer;min-height:28px;display:flex;align-items:center}
 details.card summary::-webkit-details-marker{display:none}
 details.card summary h3{flex:1}
@@ -200,7 +207,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .notes{display:grid;gap:8px;margin-top:10px}
 .note{display:grid;grid-template-columns:34px minmax(0,1fr) 40px;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:8px 6px 8px 8px}
 .note .nt{font-weight:600;font-size:14px}.note .nx{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
-.ndot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font:800 14px "Inter Tight",sans-serif}
+.ndot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font:800 14px Nunito,sans-serif}
 .muted{font-size:13px;color:var(--mute);margin:8px 0 0}
 
 /* Guidage : bandeau collé en haut, boutons ronds à droite, vitesse + rue en bas, panneau compact */
@@ -208,8 +215,8 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 #banner.off{background:#9b2c2f}
 #arrow{width:62px;height:62px;flex:none;display:grid;place-items:center;color:#fff}
 #arrow svg{width:54px;height:54px;stroke-width:3;transition:transform .3s}
-#bDist{font:800 34px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
-#bStreet{font:800 23px/1.15 "Inter Tight",sans-serif;color:var(--y);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bDist{font:800 34px/1 Nunito,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+#bStreet{font:800 23px/1.15 Nunito,sans-serif;color:var(--y);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bStreet:empty{display:none}
 #bTxt{font-size:15px;font-weight:600;opacity:.85;margin-top:4px}
 #bThen{font-size:12.5px;margin-top:6px;opacity:.85;display:flex;align-items:center;gap:6px}
@@ -218,22 +225,22 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .guiding .top .ib{width:56px;height:56px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow)}
 .guiding #noteCard{right:80px}
 #gSpeed{position:fixed;left:14px;z-index:590;width:66px;height:66px;border-radius:50%;background:var(--g);color:#fff;border:3px solid var(--card);box-shadow:var(--shadow);display:grid;place-content:center;text-align:center;line-height:1}
-#gSpeed b{font:800 25px/1 "Inter Tight",sans-serif}
+#gSpeed b{font:800 25px/1 Nunito,sans-serif}
 #gSpeed small{display:block;font-size:10px;font-weight:600;opacity:.8;margin-top:2px}
-#gStreet{position:fixed;left:50%;transform:translateX(-50%);z-index:590;max-width:calc(100% - 176px);background:var(--card);color:var(--ink);font:700 16px/1.2 "Inter Tight",sans-serif;padding:11px 18px;border-radius:99px;box-shadow:var(--shadow);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gStreet{position:fixed;left:50%;transform:translateX(-50%);z-index:590;max-width:calc(100% - 176px);background:var(--card);color:var(--ink);font:700 16px/1.2 Nunito,sans-serif;padding:11px 18px;border-radius:99px;box-shadow:var(--shadow);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gmain{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:10px;margin:0 0 14px}
 .gcirc{width:52px;height:52px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center}
 .gcirc.stop{color:var(--r)}
 .gcirc svg{transition:transform .25s}
 .sheet:not(.min) #gMore svg{transform:rotate(180deg)}
 .gwhen{text-align:center;line-height:1.15}
-.gwhen b{display:block;font:800 30px/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.gwhen b{display:block;font:800 30px/1.05 Nunito,sans-serif;letter-spacing:-.02em}
 .gwhen span{font-size:15px;color:var(--mute);white-space:nowrap}
 .gpart b{margin-left:auto;font-size:13px;color:var(--mute)}
 .me{width:48px;height:48px;display:grid;place-items:center;position:relative}
 .me>*{grid-area:1/1}
-.me .halo{width:46px;height:46px;border-radius:50%;background:rgba(47,123,255,.18);display:none}
-.me .dot{width:18px;height:18px;border-radius:50%;background:#2f7bff;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.me .halo{width:46px;height:46px;border-radius:50%;background:rgba(110,130,150,.25);display:none}
+.me .dot{width:18px;height:18px;border-radius:50%;background:#18b4ff;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .me svg{width:34px;height:34px;display:none;transition:transform .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .me.nav .halo,.me.nav svg{display:block}.me.nav .dot{display:none}
 /* vue de conduite : grande carte carrée, centrée sur la flèche, tournée et inclinée en perspective */
@@ -243,7 +250,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 #navMe{position:fixed;left:50%;top:var(--ay);z-index:580;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;display:none}
 .navon #navMe{display:block}
 .navon::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 190px);background:linear-gradient(var(--bg) 45%,transparent);z-index:1;pointer-events:none}
-#navMe .halo{position:absolute;left:4px;right:4px;top:30px;bottom:14px;border-radius:50%;background:rgba(47,123,255,.2);box-shadow:0 0 0 1px rgba(47,123,255,.25)}
+#navMe .halo{position:absolute;left:4px;right:4px;top:30px;bottom:14px;border-radius:50%;background:rgba(110,130,150,.28)}
 #navMe svg{position:absolute;left:18px;top:14px;width:60px;height:60px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
 #bThen svg{width:15px;height:15px}
 #noteCard{position:fixed;left:12px;right:12px;z-index:589;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--card);box-shadow:var(--shadow);max-width:616px;margin:0 auto;border-left:6px solid var(--y)}
@@ -251,26 +258,26 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .gpart{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin:0 0 8px}
 .gpart i{width:11px;height:11px;border-radius:50%}
 .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:2px 0 14px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--o),var(--y));width:0;border-radius:4px;transition:width .5s}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#5fe0ff,var(--y));width:0;border-radius:4px;transition:width .5s}
 
 #fab{position:fixed;right:14px;z-index:590;width:52px;height:52px;border-radius:50%;border:0;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center}
 #toast{position:fixed;left:50%;transform:translate(-50%,-8px);top:calc(env(safe-area-inset-top) + 76px);z-index:800;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:min(92vw,520px);text-align:center;box-shadow:var(--shadow)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-.pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px "Inter Tight",sans-serif;color:#fff;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
-.mpin{min-width:26px;height:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;font:800 12px "Inter Tight",sans-serif;color:#fff;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);white-space:nowrap}
-.npin{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font:800 12px "Inter Tight",sans-serif;color:#fff;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);transform:rotate(45deg)}
+.pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px Nunito,sans-serif;color:#fff;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.mpin{min-width:26px;height:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;font:800 12px Nunito,sans-serif;color:#fff;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);white-space:nowrap}
+.npin{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font:800 12px Nunito,sans-serif;color:#fff;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);transform:rotate(45deg)}
 .npin span{transform:rotate(-45deg)}
-.spin{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:99px;background:#22313b;color:#fff;font:700 12px Inter,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.35);white-space:nowrap;border:2px solid #fff}
+.spin{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:99px;background:#22313b;color:#fff;font:800 12px Nunito,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.35);white-space:nowrap;border:2px solid #fff}
 .spin b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#22313b}
 .spin b svg{width:13px;height:13px}
 
-.modal{position:fixed;inset:0;z-index:900;background:rgba(5,12,9,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
-.dlg{background:var(--card);border-radius:26px;padding:20px 18px 16px;width:100%;max-width:520px;box-shadow:var(--shadow);animation:up .22s ease;max-height:86vh;overflow:auto}
+.modal{position:fixed;inset:0;z-index:900;background:rgba(15,25,35,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.dlg{background:var(--card);border-radius:30px;padding:20px 18px 16px;width:100%;max-width:520px;box-shadow:var(--shadow);animation:up .22s ease;max-height:86vh;overflow:auto}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-.dlg h3{font:800 21px/1.2 "Inter Tight",sans-serif;margin:0 0 6px}
+.dlg h3{font:800 21px/1.2 Nunito,sans-serif;margin:0 0 6px}
 .dlg p{margin:0 0 14px;color:var(--mute);font-size:15px}
 .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.chip{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 12px;border-radius:14px;border:0;background:var(--soft);font-weight:600;font-size:14px;text-align:left}
+.chip{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-radius:999px;border:0;background:var(--soft);font-weight:600;font-size:14px;text-align:left}
 .chip .ndot{width:28px;height:28px;border-radius:9px;font-size:12px}
 .chip.on{box-shadow:inset 0 0 0 2px var(--ink)}
 .choice{display:grid;gap:8px;margin:12px 0}
@@ -308,8 +315,8 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <div class="pinfo"><b id="pPass"><i></i></b><span id="pTime"></span></div>
 </div>
 <div id="navMe" aria-hidden="true"><span class="halo"></span><svg viewBox="0 0 60 60">
-  <defs><linearGradient id="navG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b9bff"/><stop offset=".5" stop-color="#4a8dff"/><stop offset=".5" stop-color="#2f7bff"/><stop offset="1" stop-color="#2468e0"/></linearGradient></defs>
-  <path d="M30 6 Q32 6 33.5 8.6 L53 41 Q55 45 51 45.5 L30 47.5 L9 45.5 Q5 45 7 41 L26.5 8.6 Q28 6 30 6z" fill="#dfe9ff"/>
+  <defs><linearGradient id="navG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ae4ff"/><stop offset=".5" stop-color="#4fd2ff"/><stop offset=".5" stop-color="#1cb7f0"/><stop offset="1" stop-color="#0f9ad3"/></linearGradient></defs>
+  <path d="M30 6 Q32 6 33.5 8.6 L53 41 Q55 45 51 45.5 L30 47.5 L9 45.5 Q5 45 7 41 L26.5 8.6 Q28 6 30 6z" fill="#e3f7ff"/>
   <path d="M30 4 Q32 4 33.5 6.6 L53 39 Q55 43 51 43 L9 43 Q5 43 7 39 L26.5 6.6 Q28 4 30 4z" fill="url(#navG)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
 </svg></div>
 <div id="gSpeed" hidden><b id="gSpeedV">0</b><small>km/h</small></div>
@@ -320,12 +327,14 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 <section class="sheet on" id="s-home">
   <button class="grab" aria-label="Réduire ou agrandir le panneau"></button>
   <h2>Mes tournées</h2>
+  <p class="hsub" id="homeSub"></p>
   <div class="summary" id="summary"></div>
   <button class="btn y" id="new"><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M12 5v14M5 12h14"/></svg>Nouvelle tournée</button>
   <div class="list" id="list"></div>
   <div class="links">
     <button class="link" id="exportAll"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Sauvegarder</button>
     <button class="link" id="importBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></svg>Importer</button>
+    <button class="link" id="teamBtn" style="color:var(--y)"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0121 19"/></svg>Équipe</button>
     <button class="link" id="sitesBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Lieux de vidage</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
@@ -341,14 +350,14 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <div id="recSetup">
     <div class="field"><label for="recName">Nom de la tournée</label><input type="text" id="recName" placeholder="Ex. Mercredi La Pallice" maxlength="60" autocomplete="off" enterkeyhint="done"></div>
     <div style="margin-top:12px"><span class="lbl">Type de collecte</span>
-      <div class="seg" id="kindSeg"><button data-k="OM" class="on"><span class="kind OM">OM</span>Ordures ménagères</button><button data-k="CS"><span class="kind CS">CS</span>Sélectif</button></div>
+      <div class="kgrid" id="kindSeg"><button data-k="OM" class="on"><span class="kind OM">OM</span>Ordures ménagères</button><button data-k="CS"><span class="kind CS">CS</span>Sélectif</button><button data-k="COM"><span class="kind COM">Coll. OM</span>Collectif OM</button><button data-k="CCS"><span class="kind CCS">Coll. CS</span>Collectif CS</button></div>
     </div>
   </div>
   <p class="recName" id="recTitle" hidden></p>
   <div class="timer num" id="rTime">0:00</div>
-  <div class="mini"><span><b class="num" id="rDist">0 m</b> parcourus</span><span><b id="rPause">0</b> pause(s)</span><span><b id="rNotes">0</b> point(s)</span></div>
+  <div class="mini"><span><b class="num" id="rDist">0 m</b> parcourus</span><span><b id="rPause">0</b> pause(s)</span><span id="rNotesW"><b id="rNotes">0</b> bac(s)</span></div>
   <div class="ctrl">
-    <button class="side" id="bNote" disabled><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><path d="M12 6v6M9 9h6"/></svg></span>Point</button>
+    <button class="side" id="bNote" disabled><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><path d="M12 6v6M9 9h6"/></svg></span>+ Bac</button>
     <button class="big" id="bPlay" aria-label="Démarrer"></button>
     <button class="side stop" id="bStop" disabled><span class="c"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></span>Terminer</button>
   </div>
@@ -357,7 +366,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <div class="opts" id="stOpts"></div>
     <button class="link undo" id="stUndo" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>Annuler la dernière étape</button>
   </div>
-  <p class="hint"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Lance le chrono en quittant la boîte. Garde l'écran allumé : sur téléphone, le GPS d'une page web s'arrête quand l'écran se verrouille.</p>
+  <p class="hint"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Lance le chrono en quittant la boîte, puis suis les boutons. Garde l'écran allumé pendant la tournée.</p>
 </section>
 
 <!-- Fiche -->
@@ -370,10 +379,10 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <div class="stat"><b class="num" id="vTime"></b><span>temps actif</span></div>
     <div class="stat"><b class="num" id="vPause"></b><span>en pause</span></div>
   </div>
-  <div class="seg" id="modeSeg" style="margin-bottom:12px"><button data-m="portion">Portion</button><button data-m="heure">Par heure</button><button data-m="tours">Par tour</button></div>
+  <div id="modeSeg" hidden></div>
   <div class="legend" id="legend" hidden><span id="lgA"></span><i></i><span id="lgB"></span></div>
   <div class="filters" id="filters"></div>
-  <div class="snaprow"><button class="place" id="snapBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4 6 8 6M4 5h16"/></svg><span id="snapTxt">Coller aux routes</span></button><small id="snapInfo"></small></div>
+  <div class="snaprow" hidden><button class="place" id="snapBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4 6 8 6M4 5h16"/></svg><span id="snapTxt">Coller aux routes</span></button><small id="snapInfo"></small></div>
   <button class="btn y" id="goGuide"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Me guider sur cette tournée</button>
   <div class="row"><button class="btn soft" id="goStart"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11z"/></svg>Itinéraire jusqu'au départ</button></div>
   <div class="row"><button class="btn soft" id="goSim"><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Essayer le guidage (simulation)</button></div>
@@ -398,10 +407,10 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <div class="marks" id="vMarks"></div>
   </div>
 
-  <div class="card">
-    <h3>Points et notes <small id="nCount"></small></h3>
+  <div class="card" id="notesCard">
+    <h3>Bacs <small id="nCount"></small></h3>
     <div class="notes" id="vNotes"></div>
-    <p class="muted">Appui long sur la carte pour ajouter un point (bac, impasse, chien…).</p>
+    <p class="muted">Appui long sur la carte pour ajouter un bac.</p>
   </div>
 
   <details class="card" id="stepsBox">
@@ -411,6 +420,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 
   <div class="links" style="margin-top:8px">
     <button class="link" id="vRename"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Renommer</button>
+    <button class="link" id="vShare" style="color:var(--y)"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v8M14 12h8"/></svg><span id="vShareT">Partager avec l'équipe</span></button>
     <button class="link" id="vExport"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Exporter</button>
     <button class="link" id="vDelete" style="color:var(--r)"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Supprimer</button>
   </div>
@@ -447,7 +457,7 @@ const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); re
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { toast('Mémoire pleine : sauvegarde puis supprime d\'anciennes tournées') } };
 let tours = load(KEY, []);
 let sites = load(SITES, {});
-for (const t of tours) { t.notes = t.notes || []; t.marks = t.marks || []; t.kind = t.kind === 'CS' ? 'CS' : 'OM'; if (!t.streets || Array.isArray(t.streets)) t.streets = {} }
+for (const t of tours) { t.notes = t.notes || []; t.marks = t.marks || []; t.kind = normKind(t.kind); if (!t.streets || Array.isArray(t.streets)) t.streets = {} }
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3400) }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -462,17 +472,34 @@ const NT = {
   autre: {l: 'Note', s: 'N', c: '#7c6cf0'}
 };
 const nt = k => NT[k] || NT.autre;
+// Types de tournée : OM, CS, et les collectifs (on va un peu partout : on marque les bacs)
+const KINDS = {OM: {tag: 'OM', l: 'Ordures ménagères'}, CS: {tag: 'CS', l: 'Sélectif (bacs jaunes)'}, COM: {tag: 'Coll. OM', l: 'Collectif OM'}, CCS: {tag: 'Coll. CS', l: 'Collectif CS'}};
+function normKind(k) { return ['OM', 'CS', 'COM', 'CCS'].includes(k) ? k : 'OM' }
+const siteOf = k => k === 'CS' || k === 'CCS' ? 'CS' : 'OM';     // lieu de vidage
+const isColl = k => k === 'COM' || k === 'CCS';
+// Tournée mixte : le 2e tour peut être de l'autre type (ex. tour 1 en OM, tour 2 en sélectif)
+const otherKind = k => ({OM: 'CS', CS: 'OM', COM: 'CCS', CCS: 'COM'})[k] || 'CS';
+const kind2Of = t => { const s = (t.marks || []).find(m => m.type === 'start2' && KINDS[m.k2]); return s ? s.k2 : t.kind };
+// Lieu de vidage déduit du type : plus besoin de le demander (vidage final = type du dernier tour)
+const dumpSite = (t, type) => siteOf(type === 'dumpEnd' ? kind2Of(t) : t.kind);
+const kindBadges = t => kindBadge(t.kind) + (kind2Of(t) !== t.kind ? ' ' + kindBadge(kind2Of(t)) : '');
+const kindBadge = (k, extra = '') => `<span class="kind ${k}"${extra}>${KINDS[normKind(k)].tag}</span>`;
 const SITE = {OM: {l: 'Incinérateur', full: 'Incinérateur (OM)', say: 'l\'incinérateur'}, CS: {l: 'Altriane', full: 'Altriane (CS)', say: 'Altriane'}};
 const MK = {
-  start1: {l: 'Début tour 1', s: '1', c: '#ff7a1a'},
-  dumpMid: {l: 'Vidage', s: 'V', c: '#22313b'},
-  start2: {l: 'Début tour 2', s: '2', c: '#2f7bff'},
-  end: {l: 'Fin de collecte', s: 'F', c: '#0f3b2e'},
-  dumpEnd: {l: 'Vidage final', s: 'V', c: '#22313b'}
+  start1: {l: 'Début de la tournée', s: 'D', c: '#ff7a1a'},
+  end1: {l: 'Fin du 1er tour', s: '1', c: '#7a5cff'},
+  dumpMid: {l: 'Vidage (milieu)', s: 'V', c: '#22313b'},
+  start2: {l: 'Début du 2e tour', s: '2', c: '#2f7bff'},
+  end: {l: 'Fin de la tournée', s: 'F', c: '#7a5cff'},
+  dumpEnd: {l: 'Vidage fait', s: 'V', c: '#22313b'}
 };
-const MK_ORDER = ['start1', 'dumpMid', 'start2', 'end', 'dumpEnd'];
+const MK_ORDER = ['start1', 'end1', 'dumpMid', 'start2', 'end', 'dumpEnd'];
 const PH = {trajet: {l: 'Trajets', c: '#8d9a94'}, tour1: {l: 'Tour 1', c: '#ff7a1a'}, tour2: {l: 'Tour 2', c: '#2f7bff'}};
-const SWITCH = {start1: 'tour1', dumpMid: 'trajet', start2: 'tour2', end: 'trajet'};
+// Les trajets se distinguent : boîte → tournée, vers le vidage (violet), retour (vers la tournée ou la boîte)
+const TRJ = {aller: {l: 'Boîte → tournée', c: '#8d9a94'}, vidage: {l: 'Vers le vidage', c: '#7a5cff'}, retour: {l: 'Retour', c: '#8d9a94'}};
+const phCol = p => p.k === 'trajet' ? TRJ[p.sub || 'aller'].c : PH[p.k].c;
+const SWITCH = {start1: 'tour1', end1: 'trajet', dumpMid: 'trajet', start2: 'tour2', end: 'trajet', dumpEnd: 'trajet'};
+const SUB = {end1: 'vidage', end: 'vidage', dumpMid: 'retour', dumpEnd: 'retour'};
 
 /* ---------- calculs géo ---------- */
 const R = 6371000, rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
@@ -560,20 +587,25 @@ function findTurns(pts) {
 function sortedMarks(t) { return (t.marks || []).slice().sort((a, b) => a.t - b.t || MK_ORDER.indexOf(a.type) - MK_ORDER.indexOf(b.type)) }
 function phases(t, endT) {
   const end = endT ?? lastT(t), m = sortedMarks(t);
-  let k = m.some(x => x.type === 'start1') ? 'trajet' : 'tour1', from = 0; const out = [];
-  for (const x of m) { const nk = SWITCH[x.type]; if (!nk || nk === k) continue; if (x.t > from) out.push({k, from, to: x.t}); k = nk; from = x.t }
-  out.push({k, from, to: Math.max(end, from)});
+  let k = m.some(x => x.type === 'start1') ? 'trajet' : 'tour1', sub = k === 'trajet' ? 'aller' : null, from = 0; const out = [];
+  for (const x of m) {
+    const nk = SWITCH[x.type], ns = nk === 'trajet' ? SUB[x.type] : null;
+    if (!nk || (nk === k && ns === sub)) continue;
+    if (x.t > from) out.push({k, sub, from, to: x.t}); k = nk; sub = ns; from = x.t;
+  }
+  out.push({k, sub, from, to: Math.max(end, from)});
   return out;
 }
-function phaseAt(ph, t) { for (let i = ph.length - 1; i >= 0; i--) if (t >= ph[i].from) return ph[i].k; return ph[0].k }
+function phaseObjAt(ph, t) { for (let i = ph.length - 1; i >= 0; i--) if (t >= ph[i].from) return ph[i]; return ph[0] }
+function phaseAt(ph, t) { return phaseObjAt(ph, t).k }
 function runs(t) {
   const ph = phases(t), out = [];
   for (const seg of t.segments) {
     let run = null;
     for (const p of seg) {
-      const k = phaseAt(ph, p[2]);
-      if (run && run.k !== k) { run.pts.push(p); out.push(run); run = null }
-      if (!run) run = {k, pts: []};
+      const o = phaseObjAt(ph, p[2]), k = o.k;
+      if (run && (run.k !== k || run.sub !== o.sub)) { run.pts.push(p); out.push(run); run = null }
+      if (!run) run = {k, sub: o.sub, pts: []};
       run.pts.push(p);
     }
     if (run) out.push(run);
@@ -729,7 +761,7 @@ function paintTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#themeIco').innerHTML = dark ? ICO.sun : ICO.moon;
   $('#themeBtn').setAttribute('aria-label', dark ? 'Passer en mode jour' : 'Passer en mode nuit');
-  $('#themeColor').content = dark ? '#0a110e' : '#f2f4f3';
+  $('#themeColor').content = dark ? '#121a22' : '#eef3f7';
 }
 $('#themeBtn').onclick = () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -749,8 +781,8 @@ const noteIcon = k => L.divIcon({className: '', html: `<div class="npin" style="
 const siteIcon = k => L.divIcon({className: '', html: `<div class="spin"><b>${ico('truck')}</b>${esc(SITE[k].l)}</div>`, iconSize: [110, 30], iconAnchor: [14, 15]});
 function showMe(p, acc) {
   if (!me) {
-    meAcc = L.circle(p, {radius: acc || 10, color: '#2f7bff', weight: 1, fillOpacity: .12, interactive: false}).addTo(map);
-    const icon = L.divIcon({className: '', html: '<div class="me"><span class="halo"></span><span class="dot"></span><svg viewBox="0 0 24 24"><path d="M12 2.5l7.5 18-7.5-4.5-7.5 4.5z" fill="#2f7bff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>', iconSize: [48, 48], iconAnchor: [24, 24]});
+    meAcc = L.circle(p, {radius: acc || 10, color: '#18b4ff', weight: 1, fillOpacity: .12, interactive: false}).addTo(map);
+    const icon = L.divIcon({className: '', html: '<div class="me"><span class="halo"></span><span class="dot"></span><svg viewBox="0 0 24 24"><path d="M12 2.5l7.5 18-7.5-4.5-7.5 4.5z" fill="#18b4ff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>', iconSize: [48, 48], iconAnchor: [24, 24]});
     me = L.marker(p, {icon, interactive: false, keyboard: false, zIndexOffset: 1000}).addTo(map);
   }
   else { me.setLatLng(p); meAcc.setLatLng(p); if (acc) meAcc.setRadius(acc) }
@@ -799,18 +831,18 @@ const OFF = 5; // décalage à droite du sens de passage (px) : aller et retour 
 const marksKey = t => 'v3:' + JSON.stringify((t.marks || []).map(m => [m.type, m.t])) + ':' + flat(t).length;
 let snapOn = load('tournees_snap', false);
 function displayRuns(t) {
-  if (snapOn && t.snap && t.snap.key === marksKey(t)) return t.snap.runs.map(r => ({k: r.k, ll: r.ll}));
-  return runs(t).map(r => ({k: r.k, ll: smooth(r.pts)}));
+  if (snapOn && t.snap && t.snap.key === marksKey(t)) return t.snap.runs.map(r => ({k: r.k, sub: r.sub, ll: r.ll}));
+  return runs(t).map(r => ({k: r.k, sub: r.sub, ll: smooth(r.pts)}));
 }
 function drawRunLine(run, layer) {
   const ll = run.ll || smooth(run.pts);
   if (ll.length < 2) return;
-  if (run.k === 'trajet') { L.polyline(ll, {color: PH.trajet.c, weight: 4, dashArray: '2 9', lineCap: 'round', opacity: .95, offset: OFF}).addTo(layer); return }
+  if (run.k === 'trajet') { L.polyline(ll, {color: TRJ[run.sub || 'aller'].c, weight: run.sub === 'vidage' ? 5 : 4, dashArray: '2 9', lineCap: 'round', opacity: .95, offset: OFF}).addTo(layer); return }
   L.polyline(ll, {color: '#ffffff', weight: 8, opacity: .9, offset: OFF}).addTo(layer);
   L.polyline(ll, {color: PH[run.k].c, weight: 5, offset: OFF}).addTo(layer);
 }
 function drawMarks(t, layer) { for (const m of sortedMarks(t)) if (MK[m.type] && isFinite(m.lat)) L.marker([m.lat, m.lng], {icon: markIcon(m)}).bindPopup(`<b>${esc(MK[m.type].l)}</b>${m.site ? '<br>' + esc(SITE[m.site].full) : ''}`).addTo(layer) }
-let viewMode = load('tournees_vmode', 'portion');
+const viewMode = 'tours'; // vue unique et simple : la tournée, une couleur par étape
 const GRAD = ['#ffcf1a', '#ff7a1a', '#e5484d', '#9b3fd1', '#4b3bd6'];
 function gradColor(f) {
   f = Math.max(0, Math.min(1, f)) * (GRAD.length - 1); const i = Math.min(GRAD.length - 2, Math.floor(f)), u = f - i;
@@ -842,7 +874,7 @@ function drawTour(t, f) {
     trackL.clearLayers(); arrowL.clearLayers(); f = f || 'all';
     if (viewMode === 'heure') drawByHour(t, f); else { drawFaint(t, trackL); pc.key = null }
     const all = flat(t);
-    if (all.length) { L.marker(all[0], {icon: pinIcon('D', '#1fa463')}).addTo(trackL); if (all.length > 1) L.marker(all[all.length - 1], {icon: pinIcon('A', '#0f3b2e')}).addTo(trackL) }
+    if (all.length) { L.marker(all[0], {icon: pinIcon('D', '#1fa463')}).addTo(trackL); if (all.length > 1) L.marker(all[all.length - 1], {icon: pinIcon('A', '#1f2a37')}).addTo(trackL) }
     drawMarks(t, trackL);
     if (viewMode === 'portion') updatePortion(true);
     return;
@@ -909,7 +941,6 @@ function paintMode() {
 }
 $('#modeSeg').onclick = e => {
   const b = e.target.closest('[data-m]'); if (!b || !cur) return;
-  viewMode = b.dataset.m; save('tournees_vmode', viewMode);
   if (viewMode === 'portion') { if (!rp.marker) rpDraw() }
   drawTour(cur, filter); paintMode();
   if (viewMode === 'portion') { const p = rpAt(rp.t); if (p) map.setView(p, Math.max(map.getZoom(), 16)) } else fit(filter === 'all' ? flat(cur) : partRaw(cur, filter));
@@ -924,7 +955,7 @@ function drawTourPhases(t, f) {
   const all = flat(t); if (!all.length) return;
   if (f === 'all') {
     L.marker(all[0], {icon: pinIcon('D', '#1fa463')}).addTo(trackL);
-    if (all.length > 1) L.marker(all[all.length - 1], {icon: pinIcon('A', '#0f3b2e')}).addTo(trackL);
+    if (all.length > 1) L.marker(all[all.length - 1], {icon: pinIcon('A', '#1f2a37')}).addTo(trackL);
   }
   drawMarks(t, trackL);
 }
@@ -1004,7 +1035,7 @@ function setNav(on) {
     document.documentElement.style.setProperty('--ay', navAnchor() + 'px');
   } else { navRot = 0; m.style.setProperty('--rot', '0deg') }
   m.classList.toggle('nav3d', on); document.body.classList.toggle('navon', on);
-  map.invalidateSize({pan: false}); map.setView(c, z, {animate: false});
+  map.invalidateSize({pan: false}); map.setView(c, z, {animate: false}); placeNavMe();
 }
 function setRot(h) { const d = ((-h - navRot) % 360 + 540) % 360 - 180; navRot += d; $('#map').style.setProperty('--rot', navRot.toFixed(1) + 'deg') }
 function syncNav() {
@@ -1012,7 +1043,7 @@ function syncNav() {
   setNav(on); if (on) setRot(g.head);
 }
 addEventListener('resize', () => { if (navOn) { setNav(false); syncNav() } });
-map.on('contextmenu', e => { if (view === 'view' && cur) addNote([e.latlng.lat, e.latlng.lng], cur) });
+map.on('contextmenu', e => { if (view === 'view' && cur && isColl(cur.kind)) addNote([e.latlng.lat, e.latlng.lng], cur) });
 
 /* ---------- fenêtre (modale) ---------- */
 let modalOpen = false;
@@ -1031,20 +1062,18 @@ async function chooseSite(def, title) {
   const r = await modal(`<h3>${esc(title || 'Où vides-tu ?')}</h3><div class="choice">${o.map((k, i) => `<button class="btn ${i ? 'soft' : 'y'}" data-act="${k}"><span class="kind ${k}">${k}</span>${esc(SITE[k].full)}</button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
   return SITE[r] ? r : null;
 }
-async function addNote(pos, target, after) {
-  let type = 'bac';
-  const chips = Object.entries(NT).map(([k, v]) => `<button class="chip${k === type ? ' on' : ''}" data-type="${k}"><span class="ndot" style="background:${v.c}">${esc(v.s)}</span>${esc(v.l)}</button>`).join('');
-  const r = await modal(`<h3>Ajouter un point</h3><p>Il sera annoncé pendant le guidage, en approchant.</p><div class="chips">${chips}</div><textarea id="nText" maxlength="140" placeholder="Précision (facultatif) : ex. 3 bacs derrière le portail"></textarea>${btns('Enregistrer')}`, d => {
-    d.querySelector('.chips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; type = c.dataset.type; d.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)) };
-  });
+async function addNote(pos, target, after, quick) {
+  // Points = bacs (tournées collectives). Pendant l'enregistrement : un seul appui, sans question.
+  const type = 'bac';
+  const r = quick ? 'ok' : await modal(`<h3>Ajouter un bac</h3><p>Il sera annoncé pendant le guidage, en approchant.</p><textarea id="nText" maxlength="140" placeholder="Précision (facultatif) : ex. 3 bacs derrière le portail"></textarea>${btns('Ajouter le bac')}`);
   if (r !== 'ok') return;
-  const text = ($('#nText') ? $('#nText').value : '').trim().slice(0, 140);
+  const text = quick ? '' : ($('#nText') ? $('#nText').value : '').trim().slice(0, 140);
   target.notes = target.notes || [];
   const n = {lat: +pos[0].toFixed(6), lng: +pos[1].toFixed(6), type, text, t: Date.now()};
   if (target === rec) n.at = activeNow();
   target.notes.push(n);
   if (after) after(); else { save(KEY, tours); drawNotes(target.notes); renderNotes() }
-  toast('Point ajouté : ' + nt(type).l);
+  toast(quick ? 'Bac n° ' + target.notes.length + ' ajouté' : 'Bac ajouté'); if (quick) { say('Bac'); try { navigator.vibrate && navigator.vibrate(40) } catch (e) {} }
 }
 
 /* ---------- GPS & écran ---------- */
@@ -1097,7 +1126,7 @@ function placeFab() { requestAnimationFrame(() => {
   const b = $('#banner'), below = b.offsetTop + b.offsetHeight, top = b.hidden ? 'calc(env(safe-area-inset-top) + 76px)' : (below + 10) + 'px';
   $('#noteCard').style.top = top; $('#toast').style.top = top;
   $('.top').style.top = view === 'guide' ? (below + 12) + 'px' : '';
-  if (navOn) document.documentElement.style.setProperty('--ay', navAnchor() + 'px');
+  if (navOn) { document.documentElement.style.setProperty('--ay', navAnchor() + 'px'); placeNavMe() }
 }) }
 for (const g of document.querySelectorAll('.grab')) g.onclick = () => { g.parentElement.classList.toggle('min'); setTimeout(placeFab, 300) };
 $('#back').onclick = () => {
@@ -1108,20 +1137,24 @@ $('#back').onclick = () => {
 
 /* ---------- accueil ---------- */
 function thumb(t) {
-  const P = flat(t), n = P.length; if (n < 2) return '<svg class="thumb" viewBox="0 0 60 60"></svg>';
-  const ph = phases(t), step = Math.max(1, Math.floor(n / 120)), S = P.filter((_, i) => i % step === 0).concat([P[n - 1]]);
-  const k = Math.cos(rad(S[0][0])), xs = S.map(p => p[1] * k), ys = S.map(p => -p[0]);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1e-9, h = Math.max(...ys) - y0 || 1e-9, sc = 44 / Math.max(w, h);
+  // aperçu : seulement la tournée elle-même (les trajets boîte / vidage ne sont pas dessinés)
+  const ph = phases(t), all = flat(t); if (all.length < 2) return '<svg class="thumb" viewBox="0 0 60 60"></svg>';
+  const step = Math.max(1, Math.floor(all.length / 160)), S = all.filter((_, i) => i % step === 0).concat([all[all.length - 1]]);
+  const K = S.map(p => phaseAt(ph, p[2])), hasTour = K.some(k => k !== 'trajet');
+  const B = hasTour ? S.filter((_, i) => K[i] !== 'trajet') : S;
+  const k = Math.cos(rad(B[0][0])), xs = B.map(p => p[1] * k), ys = B.map(p => -p[0]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1e-9, h = Math.max(...ys) - y0 || 1e-9, sc = 40 / Math.max(w, h);
   const ox = (60 - w * sc) / 2, oy = (60 - h * sc) / 2;
-  const X = i => (ox + (xs[i] - x0) * sc).toFixed(1), Y = i => (oy + (ys[i] - y0) * sc).toFixed(1);
-  const path = (d, kk) => `<path d="${d}" fill="none" stroke="${PH[kk].c}" stroke-width="${kk === 'trajet' ? 1.6 : 2.6}" stroke-linecap="round" stroke-linejoin="round"${kk === 'trajet' ? ' stroke-dasharray="1 3"' : ''}/>`;
+  const X = p => (ox + (p[1] * k - x0) * sc).toFixed(1), Y = p => (oy + (-p[0] - y0) * sc).toFixed(1);
   let paths = '', d = '', pk = null;
+  const flush = () => { if (d.includes('L')) paths += `<path d="${d}" fill="none" stroke="${pk === 'trajet' ? TRJ.aller.c : PH[pk].c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`; d = '' };
   for (let i = 0; i < S.length; i++) {
-    const kk = phaseAt(ph, S[i][2]);
-    if (kk !== pk && d) { paths += path(d + `L${X(i)},${Y(i)}`, pk); d = '' }
-    d += (d ? 'L' : 'M') + X(i) + ',' + Y(i); pk = kk;
+    const kk = K[i];
+    if (hasTour && kk === 'trajet') { flush(); pk = null; continue }
+    if (kk !== pk && d) { d += `L${X(S[i])},${Y(S[i])}`; flush() }
+    d += (d ? 'L' : 'M') + X(S[i]) + ',' + Y(S[i]); pk = kk;
   }
-  if (d) paths += path(d, pk);
+  flush();
   return `<svg class="thumb" viewBox="0 0 60 60">${paths}</svg>`;
 }
 const nTours = t => partsOf(t).filter(k => k !== 'trajet').length;
@@ -1129,13 +1162,14 @@ function goHome() {
   streetJob++; cur = null;
   $('#title').textContent = 'Mes tournées'; setBack(false);
   trackL.clearLayers(); arrowL.clearLayers(); noteL.clearLayers(); extraL.clearLayers(); drawSites();
-  const km = tours.reduce((a, t) => a + (t.distance || 0), 0), ms = tours.reduce((a, t) => a + (t.activeMs || 0), 0);
-  $('#summary').innerHTML = tours.length ? `<span class="pill"><b>${tours.length}</b> tournée${tours.length > 1 ? 's' : ''}</span><span class="pill"><b>${fmtD(km)}</b> enregistrés</span><span class="pill"><b>${fmtH(ms)}</b> de travail</span>` : '<span class="pill">Enregistre une tournée une fois, laisse-toi guider ensuite.</span>';
+  $('#summary').innerHTML = tours.length ? '' : '<span class="pill">Enregistre une tournée une fois, laisse-toi guider ensuite.</span>';
+  $('#summary').hidden = tours.length > 0;
+  $('#homeSub').textContent = tours.length ? tours.length + ' tournée' + (tours.length > 1 ? 's' : '') + ' enregistrée' + (tours.length > 1 ? 's' : '') : 'Bienvenue';
   const list = $('#list');
   if (!tours.length) list.innerHTML = `<div class="empty">${ico('route')}<b>Aucune tournée pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant la boîte.</div>`;
   else list.innerHTML = tours.slice().sort((a, b) => b.created - a.created).map(t => {
     const n2 = nTours(t);
-    return `<button class="tour" data-id="${esc(t.id)}">${thumb(t)}<div><div class="t-name"><span class="kind ${t.kind}">${t.kind}</span><span class="n">${esc(t.name)}</span></div><div class="t-meta">${esc(fmtDate(t.created))}</div><div class="t-chips"><span>${ico('route')}${fmtD(t.distance)}</span><span>${ico('clock')}${fmtH(t.activeMs)}</span>${t.marks.length ? `<span>${ico('layers')}${n2} tour${n2 > 1 ? 's' : ''}</span>` : ''}${t.notes.length ? `<span>${ico('pin')}${t.notes.length}</span>` : ''}</div></div>${ico('chev', 'i chev')}</button>`;
+    return `<button class="tour" data-id="${esc(t.id)}">${thumb(t)}<div><div class="t-name">${kindBadges(t)}<span class="n">${esc(t.name)}</span></div><div class="t-meta">${esc(fmtDate(t.created))}${t.from ? ' · de ' + esc(t.from) : ''}</div><div class="t-chips"><span>${ico('route')}${fmtD(t.distance)}</span><span>${ico('clock')}${fmtH(t.activeMs)}</span>${t.marks.length ? `<span>${ico('layers')}${n2} tour${n2 > 1 ? 's' : ''}</span>` : ''}${t.notes.length ? `<span>${ico('pin')}${t.notes.length}</span>` : ''}</div></div>${ico('chev', 'i chev')}</button>`;
   }).join('');
   show('home');
   const all = tours.flatMap(t => flat(t).filter((_, i) => i % 25 === 0));
@@ -1152,7 +1186,7 @@ $('#sitesBtn').onclick = async () => {
 let recTimer = null, livePoly = null, liveHalo = null, setupKind = 'OM';
 const activeNow = () => rec ? rec.activeMs + (rec.running ? Date.now() - rec.startedAt : 0) : 0;
 function persistRec() { if (rec) save(CUR, rec) }
-$('#kindSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; setupKind = b.dataset.k; $('#kindSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)) };
+$('#kindSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; setupKind = b.dataset.k; $('#kindSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (rec) paintRec() };
 $('#new').onclick = () => {
   rec = {id: 't' + Date.now(), name: '', kind: setupKind, created: Date.now(), segments: [], notes: [], marks: [], running: false, activeMs: 0, startedAt: 0, pauseMs: 0, pauseStart: 0, distance: 0};
   $('#recName').value = ''; openRec();
@@ -1160,7 +1194,7 @@ $('#new').onclick = () => {
 const recPhase = () => phases(rec, activeNow() + 1).slice(-1)[0].k;
 function newLive() {
   const k = recPhase();
-  if (k === 'trajet') { liveHalo = L.polyline([], {opacity: 0}).addTo(trackL); livePoly = L.polyline([], {color: PH.trajet.c, weight: 4, dashArray: '2 9', lineCap: 'round', offset: OFF}).addTo(trackL) }
+  if (k === 'trajet') { const sub = phases(rec, activeNow() + 1).slice(-1)[0].sub; liveHalo = L.polyline([], {opacity: 0}).addTo(trackL); livePoly = L.polyline([], {color: TRJ[sub || 'aller'].c, weight: 4, dashArray: '2 9', lineCap: 'round', offset: OFF}).addTo(trackL) }
   else { liveHalo = L.polyline([], {color: '#fff', weight: 8, opacity: .9, offset: OFF}).addTo(trackL); livePoly = L.polyline([], {color: PH[k].c, weight: 5, offset: OFF}).addTo(trackL) }
   const seg = rec.segments[rec.segments.length - 1], last = seg && seg[seg.length - 1];
   if (last) { livePoly.addLatLng([last[0], last[1]]); liveHalo.addLatLng([last[0], last[1]]) }
@@ -1190,29 +1224,39 @@ function tickRec() {
 }
 function nextSteps() {
   const has = k => rec.marks.some(m => m.type === k);
+  // Déroulé : boîte → [Début de la tournée] → (facultatif : [Fin du 1er tour] → [Vidage fait] → [Début du 2e tour])
+  //           → [Fin de la tournée] → vers le vidage → [Vidage fait] → retour → [Arrivé à la boîte]
   if (!has('start1') && !has('end')) return ['start1'];
-  if (!has('end')) { if (has('dumpMid') && !has('start2')) return ['start2']; if (has('start2')) return ['end']; return ['end', 'dumpMid'] }
+  if (!has('end')) {
+    if (has('end1') && !has('dumpMid')) return ['dumpMid'];
+    if (has('dumpMid') && !has('start2')) return ['start2', 'start2x'];
+    if (has('start2')) return ['end'];
+    return ['end', 'end1'];
+  }
   if (!has('dumpEnd')) return ['dumpEnd'];
   return ['back'];
 }
 function stageNow() {
-  const has = k => rec.marks.some(m => m.type === k);
-  if (has('dumpEnd')) return {l: 'Retour à la boîte', c: PH.trajet.c};
-  if (has('end')) return {l: 'Direction ' + SITE[rec.kind].l + ' (vidage final)', c: PH.trajet.c};
-  if (has('start2')) return {l: 'Tour 2 en cours', c: PH.tour2.c};
-  if (has('dumpMid')) return {l: 'Vidage puis retour en tournée', c: PH.trajet.c};
-  if (has('start1')) return {l: 'Tour 1 en cours', c: PH.tour1.c};
-  return {l: 'Trajet vers la tournée', c: PH.trajet.c};
+  const has = k => rec.marks.some(m => m.type === k), S = SITE[dumpSite(rec, has('end') ? 'dumpEnd' : 'dumpMid')].l, k2 = kind2Of(rec);
+  if (has('dumpEnd')) return {l: 'Retour à la boîte', c: TRJ.retour.c};
+  if (has('end')) return {l: 'En route vers le vidage · ' + S, c: TRJ.vidage.c};
+  if (has('start2')) return {l: '2e tour en cours' + (k2 !== rec.kind ? ' · ' + KINDS[k2].tag : ''), c: PH.tour2.c};
+  if (has('dumpMid')) return {l: 'Retour en tournée', c: TRJ.retour.c};
+  if (has('end1')) return {l: 'En route vers le vidage · ' + S, c: TRJ.vidage.c};
+  if (has('start1')) return {l: 'Tournée en cours', c: PH.tour1.c};
+  return {l: 'En route vers la tournée', c: TRJ.aller.c};
 }
 function stepBtn(k, primary) {
-  const two = rec.marks.some(m => m.type === 'start2');
+  const two = rec.marks.some(m => m.type === 'start2'), S = SITE[siteOf(rec.kind)].full, S2 = SITE[dumpSite(rec, 'dumpEnd')].full, ok = otherKind(rec.kind);
   const T = {
-    start1: ['Début tour 1', 'Au premier bac'],
-    dumpMid: ['Vidage au milieu', SITE[rec.kind].full + ' · le tour 2 suivra'],
-    end: ['Fin de collecte', two ? 'Fin du tour 2' : 'Pas de vidage au milieu : un seul tour'],
-    start2: ['Début tour 2', 'Au premier bac après le vidage'],
-    dumpEnd: ['Vidage final', SITE[rec.kind].full],
-    back: ['Retour à la boîte', 'Termine et enregistre la tournée']
+    start1: ['Début de la tournée', 'Au premier bac'],
+    end1: ['Fin du 1er tour – vidage', 'Facultatif : vidage au milieu, puis 2e tour'],
+    dumpMid: ['Vidage fait', S + ' · ensuite le 2e tour'],
+    end: ['Fin de la tournée', (two ? 'Fin du 2e tour' : 'Dernier bac') + ' · direction le vidage'],
+    start2: ['Début du 2e tour', 'Même type : ' + KINDS[rec.kind].l],
+    start2x: ['2e tour en ' + KINDS[ok].l, 'Le 2e tour change de type · vidage final à ' + SITE[siteOf(ok)].l],
+    dumpEnd: ['Vidage fait', S2 + ' · ensuite retour à la boîte'],
+    back: ['Arrivé à la boîte', 'Termine et enregistre la tournée']
   }[k];
   return `<button class="btn ${k === 'back' ? 'g' : primary ? 'y' : 'soft'}" data-step="${k}"><span>${esc(T[0])}<small>${esc(T[1])}</small></span></button>`;
 }
@@ -1232,14 +1276,17 @@ async function doStep(k, siteForced) {
   }
   const seg = rec.segments[rec.segments.length - 1], l = seg && seg[seg.length - 1];
   const p = myPos() || (l && [l[0], l[1]]);
+  let k2 = null; if (k === 'start2x') { k = 'start2'; k2 = otherKind(rec.kind) }
   const m = {type: k, t: activeNow(), clock: Date.now()};
+  if (k2) m.k2 = k2;
   if (p) { m.lat = +p[0].toFixed(6); m.lng = +p[1].toFixed(6) }
-  if (k === 'dumpMid' || k === 'dumpEnd') {
-    const site = siteForced || await chooseSite(rec.kind, k === 'dumpMid' ? 'Vidage au milieu : où ?' : 'Vidage final : où ?');
-    if (!site || !rec) return; m.site = site; if (p) learnSite(site, p); drawSites();
+  if (k === 'dumpMid' || k === 'dumpEnd') { // le lieu vient du type de tournée : pas de question
+    const site = siteForced || dumpSite(rec, k);
+    m.site = site; if (p) learnSite(site, p); drawSites();
   }
-  rec.marks.push(m); persistRec(); redrawRec(); paintStage();
-  const msg = {start1: 'Début du tour 1', dumpMid: 'Vidage noté', start2: 'Début du tour 2', end: 'Fin de collecte. Direction ' + SITE[rec.kind].say, dumpEnd: 'Vidage final noté. Retour à la boîte'}[k];
+  rec.marks.push(m); persistRec(); redrawRec(); paintRec();
+  const say1 = SITE[m.site || dumpSite(rec, k === 'end' ? 'dumpEnd' : 'dumpMid')].say;
+  const msg = {start1: 'Début de la tournée', end1: 'Fin du premier tour. Direction ' + say1, dumpMid: 'Vidage noté. Retour en tournée', start2: k2 ? 'Début du deuxième tour, en ' + KINDS[k2].l : 'Début du deuxième tour', end: 'Fin de la tournée. Direction ' + say1, dumpEnd: 'Vidage noté. Retour à la boîte'}[k];
   toast(msg); say(msg);
 }
 $('#stUndo').onclick = async () => {
@@ -1251,13 +1298,14 @@ function paintRec() {
   const started = rec.segments.length > 0;
   setBack(!started);
   $('#recSetup').hidden = started; $('#recTitle').hidden = !started;
-  $('#recTitle').innerHTML = `<span class="kind ${rec.kind}">${rec.kind}</span><span>${esc(rec.name)}</span>`;
+  $('#recTitle').innerHTML = kindBadges(rec) + `<span>${esc(rec.name)}</span>`;
   const st = $('#recStatus'); st.className = 'status ' + (!started ? '' : rec.running ? 'run' : 'pause');
   st.querySelector('span').textContent = !started ? 'Prêt' : rec.running ? 'Enregistrement' : 'En pause';
   const b = $('#bPlay'); b.className = 'big' + (rec.running ? ' p' : '');
   b.innerHTML = `<svg viewBox="0 0 24 24">${rec.running ? ICO.pause : ICO.play}</svg>`;
   b.setAttribute('aria-label', !started ? 'Démarrer' : rec.running ? 'Pause' : 'Reprendre');
   $('#bNote').disabled = !started; $('#bStop').disabled = !started;
+  const coll = isColl(started ? rec.kind : setupKind); $('#bNote').style.visibility = coll ? '' : 'hidden'; $('#rNotesW').hidden = !coll;
   paintStage(); tickRec(); placeFab();
 }
 $('#bPlay').onclick = () => {
@@ -1275,7 +1323,7 @@ $('#bPlay').onclick = () => {
   persistRec(); paintRec();
 };
 $('#recName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#recName').blur() });
-$('#bNote').onclick = () => { const p = myPos(); if (!p) return toast('Position GPS pas encore trouvée'); addNote(p, rec, () => { persistRec(); drawNotes(rec.notes); tickRec() }) };
+$('#bNote').onclick = () => { const p = myPos(); if (!p) return toast('Position GPS pas encore trouvée'); addNote(p, rec, () => { persistRec(); drawNotes(rec.notes); tickRec() }, true) };
 $('#bStop').onclick = async () => {
   if (!await confirmBox('Terminer la tournée ?', 'Elle sera enregistrée. Tu pourras placer les étapes manquantes plus tard.', 'Terminer', 'g')) return;
   finishRec();
@@ -1283,8 +1331,8 @@ $('#bStop').onclick = async () => {
 let nearSite = null;
 function checkSites(pt) {
   if (!rec || !rec.running || modalOpen) return;
-  const n = nextSteps(), want = n.includes('dumpMid') ? 'dumpMid' : n.includes('dumpEnd') ? 'dumpEnd' : null;
-  for (const k of [rec.kind, rec.kind === 'OM' ? 'CS' : 'OM']) {
+  const n = nextSteps(), want = n.includes('dumpMid') || n.includes('end1') ? 'dumpMid' : n.includes('dumpEnd') ? 'dumpEnd' : null;
+  for (const k of [siteOf(rec.kind), siteOf(rec.kind) === 'OM' ? 'CS' : 'OM']) {
     const s = siteLL(k); if (!s) continue;
     const d = dist(s, pt);
     if (d > 300 && nearSite === k) nearSite = null;
@@ -1327,8 +1375,8 @@ function openTour(id, keep) {
   if (!keep) { stopReplay(); filter = 'all' }
   if (filter !== 'all' && !partsOf(cur).includes(filter)) filter = 'all';
   $('#title').textContent = cur.name; setBack(true);
-  $('#vName').textContent = cur.name; $('#vDate').textContent = fmtDate(cur.created);
-  $('#vKind').className = 'kind ' + cur.kind; $('#vKind').textContent = cur.kind;
+  $('#vName').textContent = cur.name; $('#vDate').textContent = fmtDate(cur.created) + (cur.from ? ' · de ' + cur.from : ''); paintShare();
+  $('#vKind').className = 'kind ' + cur.kind; $('#vKind').textContent = KINDS[cur.kind].tag + (kind2Of(cur) !== cur.kind ? ' + ' + KINDS[kind2Of(cur)].tag : '');
   $('#vDist').textContent = fmtD(cur.distance); $('#vTime').textContent = fmtH(cur.activeMs); $('#vPause').textContent = fmtH(cur.pauseMs || 0);
   drawSites(); drawTour(cur, filter); drawNotes(cur.notes);
   if (!keep) { extraL.clearLayers(); rp.marker = null; $('#stepsBox').open = false; show('view') }
@@ -1442,7 +1490,7 @@ async function snapTour(t, onPct) {
     if (!first) await sleep(1100); first = false; // le serveur gratuit demande 1 demande par seconde maximum
     const pct = Math.min(99, Math.round(++done / n * 100)); if (onPct) onPct(pct); else $('#snapInfo').textContent = 'Recalage… ' + pct + ' %';
   };
-  for (const r of RR) { const s = await snapLine(r.pts, tick); good += s.good; total += s.total; out.push({k: r.k, ll: simplify(s.ll, 1.5)}) }
+  for (const r of RR) { const s = await snapLine(r.pts, tick); good += s.good; total += s.total; out.push({k: r.k, sub: r.sub, ll: simplify(s.ll, 1.5)}) }
   t.snap = {key: marksKey(t), runs: out, good, total}; save(KEY, tours);
 }
 $('#snapBtn').onclick = async () => {
@@ -1459,30 +1507,34 @@ $('#snapBtn').onclick = async () => {
 };
 function renderFilters() {
   const parts = partsOf(cur);
-  if (parts.length < 2 || viewMode === 'portion') { $('#filters').hidden = true; return }
+  if (parts.filter(k => k !== 'trajet').length < 2) { $('#filters').hidden = true; return } // un seul tour : pas besoin de filtre
   $('#filters').hidden = false;
   $('#filters').innerHTML = [['all', 'Tout', null]].concat(parts.map(k => [k, PH[k].l, PH[k].c])).map(([k, l, c]) => `<button data-f="${k}" class="${k === filter ? 'on' : ''}">${c ? `<i style="background:${c}"></i>` : ''}${esc(l)}</button>`).join('');
 }
 $('#filters').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; drawTour(cur, filter); renderFilters(); renderSteps(); fit(filter === 'all' ? flat(cur) : partRaw(cur, filter)) };
 $('#vKind').onclick = async () => {
-  const r = await modal(`<h3>Type de collecte</h3><div class="choice"><button class="btn ${cur.kind === 'OM' ? 'y' : 'soft'}" data-act="OM"><span class="kind OM">OM</span>Ordures ménagères – vidage à l'incinérateur</button><button class="btn ${cur.kind === 'CS' ? 'y' : 'soft'}" data-act="CS"><span class="kind CS">CS</span>Sélectif (bacs jaunes) – vidage à Altriane</button></div><button class="btn soft" data-act="cancel">Annuler</button>`);
-  if (r === 'OM' || r === 'CS') { cur.kind = r; refresh() }
+  const r = await modal(`<h3>Type de collecte</h3><div class="choice">${Object.keys(KINDS).map(k => `<button class="btn ${cur.kind === k ? 'y' : 'soft'}" data-act="${k}">${kindBadge(k)}${esc(KINDS[k].l)}<small style="margin-left:auto">${esc(SITE[siteOf(k)].l)}</small></button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
+  if (KINDS[r]) {
+    cur.kind = r; for (const s of cur.marks) if (s.type === 'start2' && s.k2) s.k2 = otherKind(r); // le 2e tour garde « l'autre type »
+    for (const d of cur.marks) if (d.type === 'dumpMid' || d.type === 'dumpEnd') d.site = dumpSite(cur, d.type); refresh();
+  }
 };
 function renderDay() {
   const st = phaseStats(cur), total = st.reduce((a, p) => a + (p.to - p.from), 0) || 1;
   const marked = cur.marks.length > 0, nt2 = nTours(cur);
   $('#phHint').hidden = marked;
   $('#dayInfo').textContent = marked ? nt2 + ' tour' + (nt2 > 1 ? 's' : '') : 'pas encore découpée';
-  $('#frise').innerHTML = st.map(p => `<i class="${p.k}" style="flex:${Math.max(.004, (p.to - p.from) / total).toFixed(4)};${p.k !== 'trajet' ? 'background:' + PH[p.k].c : ''}"></i>`).join('');
+  $('#frise').innerHTML = st.map(p => `<i style="flex:${Math.max(.004, (p.to - p.from) / total).toFixed(4)};background:${phCol(p)}"></i>`).join('');
   const m = sortedMarks(cur);
   const label = (p, i) => {
-    if (p.k !== 'trajet') return PH[p.k].l;
-    if (i === 0) return 'Trajet boîte → tournée';
-    const dm = m.find(x => (x.type === 'dumpMid' || x.type === 'dumpEnd') && x.t >= p.from - 1 && (i === st.length - 1 || x.t <= p.to + 1));
-    return (dm ? 'Vidage ' + SITE[dm.site || cur.kind].l : 'Trajet') + (i === st.length - 1 ? ' et retour boîte' : '');
+    if (p.k !== 'trajet') return nt2 > 1 ? PH[p.k].l : 'Tournée';
+    if (i === 0) return 'Boîte → tournée';
+    if (p.sub === 'vidage') { const dm = m.find(x => (x.type === 'dumpMid' || x.type === 'dumpEnd') && x.t >= p.from - 1); return 'Vers le vidage · ' + SITE[(dm && dm.site) || siteOf(cur.kind)].l }
+    if (p.sub === 'retour') return i === st.length - 1 ? 'Vidage → boîte' : 'Vidage → tournée';
+    return i === st.length - 1 ? 'Vidage et retour boîte' : 'Trajet';
   };
   const clockAt = tm => { const x = m.find(y => Math.abs(y.t - tm) < 2 && y.clock); return x ? fmtClock(x.clock) : '' };
-  $('#phases').innerHTML = st.map((p, i) => { const c = i === 0 ? fmtClock(cur.created) : clockAt(p.from); return `<div class="ph"><i class="${p.k}" style="${p.k !== 'trajet' ? 'background:' + PH[p.k].c : ''}"></i><div class="pl">${esc(label(p, i))}${c ? `<small>dès ${c}</small>` : ''}</div><span class="pv"><b class="num">${fmtH(p.to - p.from)}</b></span><span class="pv num">${fmtD(p.d)}</span></div>` }).join('');
+  $('#phases').innerHTML = st.map((p, i) => { const c = i === 0 ? fmtClock(cur.created) : clockAt(p.from); return `<div class="ph"><i style="background:${phCol(p)}"></i><div class="pl">${esc(label(p, i))}${c ? `<small>dès ${c}</small>` : ''}</div><span class="pv"><b class="num">${fmtH(p.to - p.from)}</b></span><span class="pv num">${fmtD(p.d)}</span></div>` }).join('');
 }
 function renderMarks() {
   const m = sortedMarks(cur);
@@ -1500,14 +1552,19 @@ $('#placeBtn').onclick = async () => {
   const r = await modal(`<h3>Placer une étape ici</h3><p>À ${fmtT(rp.t)} de tournée (le rond vert foncé sur la carte). Si l'étape existe déjà, elle est déplacée ici.</p><div class="choice">${MK_ORDER.map(k => `<button class="btn soft" data-act="${k}"><span class="mdot" style="background:${MK[k].c}">${esc(MK[k].s)}</span>${esc(MK[k].l)}${cur.marks.some(x => x.type === k) ? '<small style="margin-left:auto">déjà placée</small>' : ''}</button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
   if (!MK[r]) return;
   const m = {type: r, t: Math.round(rp.t), lat: +p[0].toFixed(6), lng: +p[1].toFixed(6)};
-  if (r === 'dumpMid' || r === 'dumpEnd') { const s = await chooseSite(cur.kind); if (!s) return; m.site = s; learnSite(s, p) }
+  if (r === 'start2') { // 2e tour : même type ou l'autre (tournée mixte)
+    const ok = otherKind(cur.kind), c = await modal(`<h3>Type du 2e tour</h3><div class="choice"><button class="btn y" data-act="same">${kindBadge(cur.kind)}Même type : ${esc(KINDS[cur.kind].l)}</button><button class="btn soft" data-act="other">${kindBadge(ok)}${esc(KINDS[ok].l)}</button></div><button class="btn soft" data-act="cancel">Annuler</button>`);
+    if (c !== 'same' && c !== 'other') return; if (c === 'other') m.k2 = ok;
+  }
+  if (r === 'dumpMid' || r === 'dumpEnd') { const s = dumpSite(cur, r); m.site = s; learnSite(s, p) }
   cur.marks = cur.marks.filter(x => x.type !== r); cur.marks.push(m);
   refresh(); toast(MK[r].l + ' placé');
 };
 function renderNotes() {
   if (!cur) return;
   const N = cur.notes || [];
-  $('#nCount').textContent = N.length ? N.length + ' point' + (N.length > 1 ? 's' : '') : '';
+  $('#notesCard').hidden = !isColl(cur.kind) && !N.length;
+  $('#nCount').textContent = N.length ? N.length + ' bac' + (N.length > 1 ? 's' : '') : '';
   $('#vNotes').innerHTML = N.map((n, i) => `<div class="note" data-i="${i}"><span class="ndot" style="background:${nt(n.type).c}">${esc(nt(n.type).s)}</span><div><div class="nt">${esc(nt(n.type).l)}</div>${n.text ? `<div class="nx">${esc(n.text)}</div>` : ''}</div><button data-del="${i}" aria-label="Supprimer ce point">${ico('x')}</button></div>`).join('');
 }
 $('#vNotes').onclick = async e => {
@@ -1556,7 +1613,7 @@ const rpEnd = () => rp.pts.length ? rp.pts[rp.pts.length - 1][2] : 0;
 function rpInfo() { $('#rpInfo').textContent = `${fmtT(rp.t)} / ${fmtT(rpEnd())}`; $('#rpRange').value = rpEnd() ? Math.round(rp.t / rpEnd() * 1000) : 0 }
 function rpDraw() {
   const p = rpAt(rp.t); if (!p) return;
-  if (!rp.marker) rp.marker = L.circleMarker(p, {radius: 10, color: '#fff', weight: 3, fillColor: '#0f3b2e', fillOpacity: 1}).addTo(extraL);
+  if (!rp.marker) rp.marker = L.circleMarker(p, {radius: 10, color: '#fff', weight: 3, fillColor: '#1f2a37', fillOpacity: 1}).addTo(extraL);
   else rp.marker.setLatLng(p);
   rpInfo(); updatePortion();
   if (follow && !map.getBounds().pad(-.25).contains(p)) map.panTo(p);
@@ -1583,6 +1640,16 @@ function download(name, data) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
   a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1500);
 }
+// Nettoie une tournée venue d'ailleurs (fichier ou équipe) : on ne garde que ce qui est sûr et utile.
+function cleanTour(t, n = 0) {
+  if (!t || typeof t.name !== 'string' || !Array.isArray(t.segments)) return null;
+  const o = {id: String(t.id || 't' + Date.now() + n), name: t.name.slice(0, 60), kind: normKind(t.kind), created: +t.created || Date.now(), distance: +t.distance || 0, activeMs: +t.activeMs || 0, pauseMs: +t.pauseMs || 0, streets: {},
+    segments: t.segments.map(s => (Array.isArray(s) ? s : []).filter(p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p => [+p[0], +p[1], +p[2] || 0])),
+    notes: (Array.isArray(t.notes) ? t.notes : []).filter(n => n && isFinite(n.lat) && isFinite(n.lng)).map(n => ({lat: +n.lat, lng: +n.lng, type: NT[n.type] ? n.type : 'autre', text: String(n.text || '').slice(0, 140), t: +n.t || 0})),
+    marks: (Array.isArray(t.marks) ? t.marks : []).filter(m => m && MK[m.type] && isFinite(m.t)).map(m => { const o = {type: m.type, t: +m.t}; if (isFinite(m.lat) && isFinite(m.lng)) { o.lat = +m.lat; o.lng = +m.lng } if (SITE[m.site]) o.site = m.site; if (+m.clock) o.clock = +m.clock; if (['OM', 'CS', 'COM', 'CCS'].includes(m.k2)) o.k2 = m.k2; return o })};
+  if (t.from) o.from = String(t.from).slice(0, 30);
+  return o;
+}
 const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
 $('#vExport').onclick = () => download(`tournee-${slug(cur.name)}.json`, [cur]);
 $('#exportAll').onclick = () => { if (!tours.length) return toast('Rien à sauvegarder pour l\'instant'); download(`tournees-${new Date().toISOString().slice(0, 10)}.json`, tours) };
@@ -1592,17 +1659,75 @@ $('#importFile').onchange = async e => {
   try {
     const data = JSON.parse(await f.text()); const arr = Array.isArray(data) ? data : [data]; let added = 0;
     for (const t of arr) {
-      if (!t || typeof t.name !== 'string' || !Array.isArray(t.segments)) continue;
-      const clean = {id: String(t.id || 't' + Date.now() + added), name: t.name.slice(0, 60), kind: t.kind === 'CS' ? 'CS' : 'OM', created: +t.created || Date.now(), distance: +t.distance || 0, activeMs: +t.activeMs || 0, pauseMs: +t.pauseMs || 0, streets: {},
-        segments: t.segments.map(s => (Array.isArray(s) ? s : []).filter(p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p => [+p[0], +p[1], +p[2] || 0])),
-        notes: (Array.isArray(t.notes) ? t.notes : []).filter(n => n && isFinite(n.lat) && isFinite(n.lng)).map(n => ({lat: +n.lat, lng: +n.lng, type: NT[n.type] ? n.type : 'autre', text: String(n.text || '').slice(0, 140), t: +n.t || 0})),
-        marks: (Array.isArray(t.marks) ? t.marks : []).filter(m => m && MK[m.type] && isFinite(m.t)).map(m => { const o = {type: m.type, t: +m.t}; if (isFinite(m.lat) && isFinite(m.lng)) { o.lat = +m.lat; o.lng = +m.lng } if (SITE[m.site]) o.site = m.site; if (+m.clock) o.clock = +m.clock; return o })};
+      const clean = cleanTour(t, added); if (!clean) continue;
       if (tours.some(x => x.id === clean.id)) continue;
       tours.push(clean); added++;
     }
     save(KEY, tours); goHome(); toast(added ? `${added} tournée(s) importée(s)` : 'Rien de nouveau dans ce fichier');
   } catch (err) { toast('Fichier illisible') }
   e.target.value = '';
+};
+
+/* ---------- équipe : tournées partagées en ligne (Supabase) ---------- */
+// La clé « publishable » peut être publique : la base n'ouvre ses portes qu'avec le bon code d'équipe.
+const SB_URL = 'https://znnqcegjsgfbvnrzrysf.supabase.co', SB_KEY = 'sb_publishable_O-yuk8CpGa45KJv6XEdVsQ_-VDmHCKY', TEAM = 'tournees_equipe';
+let team = load(TEAM, null);
+async function sb(fn, body) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null } catch (e) {}
+  if (!r.ok) { const e = new Error((j && j.message) || 'HTTP ' + r.status); e.status = r.status; throw e }
+  return j;
+}
+const sbErr = e => e instanceof TypeError || navigator.onLine === false ? 'Pas de réseau : réessaie plus tard'
+  : /inconnu/i.test(e.message) ? 'Code d\'équipe inconnu' : e.status === 404 ? 'La base de l\'équipe n\'est pas encore prête' : 'Erreur : ' + e.message;
+async function joinTeam() {
+  const r = await modal(`<h3>Rejoindre l'équipe</h3><p>Demande le code d'équipe à celui qui l'a créé. Ton prénom s'affichera sur les tournées que tu partages.</p>
+    <div class="field"><label for="tmCode">Code d'équipe</label><input type="text" id="tmCode" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(team ? team.code : '')}"></div>
+    <div class="field" style="margin:10px 0 14px"><label for="tmName">Ton prénom</label><input type="text" id="tmName" maxlength="30" autocomplete="off" value="${esc(team ? team.name : '')}"></div>${btns('Valider')}`,
+    d => setTimeout(() => d.querySelector('input').focus(), 60));
+  if (r !== 'ok') return false;
+  const code = $('#tmCode').value.trim(), name = $('#tmName').value.trim().slice(0, 30);
+  if (!code || !name) { toast('Il faut le code et ton prénom'); return false }
+  let ok; try { ok = await sb('verifier_code', {c: code}) } catch (e) { toast(sbErr(e)); return false }
+  if (!ok) { toast('Code d\'équipe inconnu'); return false }
+  team = {code, name}; save(TEAM, team); toast('Bienvenue dans l\'équipe, ' + name + ' !'); return true;
+}
+async function teamScreen(quiet) {
+  if (!team && !(await joinTeam())) return;
+  if (quiet !== true) toast('Chargement des tournées de l\'équipe…');
+  let list; try { list = (await sb('liste_tournees', {c: team.code})) || [] } catch (e) { return toast(sbErr(e)) }
+  list.sort((a, b) => (+b.created || 0) - (+a.created || 0));
+  const have = id => tours.some(t => t.id === id), missing = list.filter(x => !have(x.id));
+  const rows = list.map(x => `<div class="tm"><div><div class="t-name">${kindBadge(x.kind)}<span class="n">${esc(x.name || 'Sans nom')}</span></div><small>${esc(x.auteur || '?')} · ${esc(fmtDate(+x.created || Date.parse(x.cree_le)))}</small></div>${have(x.id) ? '<span class="ok">✓ Déjà là</span>' : `<button data-act="get-${esc(x.id)}">Récupérer</button>`}</div>`).join('');
+  const r = await modal(`<h3>Tournées de l'équipe</h3><p>${list.length ? list.length + ' tournée' + (list.length > 1 ? 's' : '') + ' partagée' + (list.length > 1 ? 's' : '') + '. Récupère celles qu\'il te faut pour être guidé dessus.' : 'Personne n\'a encore partagé de tournée. Ouvre une de tes tournées et appuie sur « Partager avec l\'équipe ».'}</p>
+    <div class="tmlist">${rows}</div>
+    ${missing.length > 1 ? `<button class="btn y" data-act="all">Tout récupérer (${missing.length})</button>` : ''}
+    <div class="row"><button class="btn soft" data-act="cancel">Fermer</button><button class="btn soft" data-act="who">Moi : ${esc(team.name)}</button></div>`);
+  if (r === 'who') { const v = await modal(`<h3>Mon équipe</h3><p>Tu partages sous le prénom « ${esc(team.name)} ».</p><div class="row"><button class="btn soft" data-act="cancel">Retour</button><button class="btn soft" data-act="edit">Changer</button></div><button class="btn g" data-act="quit" style="margin-top:8px">Quitter l'équipe</button>`);
+    if (v === 'edit') { if (await joinTeam()) teamScreen() }
+    else if (v === 'quit' && await confirmBox('Quitter l\'équipe ?', 'Tes tournées restent sur ton téléphone. Tu pourras revenir avec le code.', 'Quitter', 'g')) { team = null; localStorage.removeItem(TEAM); toast('Tu as quitté l\'équipe') }
+    return }
+  const ids = r === 'all' ? missing.map(x => x.id) : r && r.startsWith('get-') ? [r.slice(4)] : [];
+  if (!ids.length) return;
+  toast('Téléchargement…'); let added = 0;
+  for (const id of ids) {
+    try {
+      const row = await sb('lire_tournee', {c: team.code, tid: id}), t = cleanTour(row && row.data, added);
+      if (!t || have(t.id)) continue;
+      t.id = id; t.from = row.auteur || t.from; tours.push(t); added++;
+    } catch (e) { toast(sbErr(e)); break }
+  }
+  if (added) { save(KEY, tours); goHome(); toast(added > 1 ? added + ' tournées récupérées' : 'Tournée récupérée') }
+  teamScreen(true);
+}
+$('#teamBtn').onclick = () => teamScreen();
+function paintShare() { $('#vShareT').textContent = cur && cur.shared ? 'Partagée ✓ (renvoyer)' : 'Partager avec l\'équipe' }
+$('#vShare').onclick = async () => {
+  if (!team && !(await joinTeam())) return;
+  const t = cur, data = cleanTour(t); if (!data) return;
+  toast('Envoi à l\'équipe…');
+  try { await sb('envoyer_tournee', {c: team.code, tid: t.id, qui: t.from || team.name, d: data}) } catch (e) { return toast(sbErr(e)) }
+  t.shared = true; save(KEY, tours); paintShare(); toast('Tournée partagée avec l\'équipe');
 };
 
 /* ---------- itinéraire routier (OSRM, gratuit) ---------- */
@@ -1614,7 +1739,7 @@ async function routeTo(target, label) {
         if (!j.routes || !j.routes[0]) throw 0;
         const r = j.routes[0], line = r.geometry.coordinates.map(c => [c[1], c[0]]);
         extraL.eachLayer(l => { if (l.options.isRoute) extraL.removeLayer(l) });
-        L.polyline(line, {color: '#2f7bff', weight: 6, dashArray: '1 11', lineCap: 'round', isRoute: true}).addTo(extraL);
+        L.polyline(line, {color: '#18b4ff', weight: 6, dashArray: '1 11', lineCap: 'round', isRoute: true}).addTo(extraL);
         toast(`${label} : ${fmtD(r.distance)} · environ ${Math.max(1, Math.round(r.duration / 60))} min`);
         if (view !== 'guide') fit(line.concat([target]));
       }).catch(() => toast('Itinéraire indisponible (pas de réseau ?)'));
@@ -1672,19 +1797,22 @@ function startGuide(part, sim) {
     for (let j = 1; j < ph.length; j++) {
       const to = ph[j].k, from = ph[j - 1].k, i = P.idxOfT(ph[j].from);
       const dm = m.find(x => (x.type === 'dumpMid' || x.type === 'dumpEnd') && x.t >= ph[j].from - 1);
-      const site = (dm && dm.site) || cur.kind;
-      const txt = to === 'tour1' ? 'Début du tour 1' : to === 'tour2' ? 'Début du tour 2' : (from === 'tour1' && ph.some(p => p.k === 'tour2') ? 'Fin du tour 1' : 'Fin de collecte') + ', direction ' + SITE[site].say;
+      const site = (dm && dm.site) || siteOf(cur.kind);
+      if (to === 'trajet' && from === 'trajet') { // vidage fait : on repart (vers la tournée ou la boîte)
+        stages.push({i, to, txt: ph[j + 1] ? 'Vidage fait, retour en tournée' : 'Vidage fait, retour à la boîte', site: null}); continue;
+      }
+      const txt = to === 'tour1' ? 'Début de la tournée' : to === 'tour2' ? 'Début du deuxième tour' : (from === 'tour1' && ph.some(p => p.k === 'tour2') ? 'Fin du premier tour' : 'Fin de la tournée') + ', direction ' + SITE[site].say;
       stages.push({i, to, txt, site: to === 'trajet' ? site : null});
     }
   }
   guide = {P, part, notes, stages, zoom: NAV_ZOOM, idx: 0, said: new Set(), off: false, done: false, started: false, dumpSite: null};
   trackL.clearLayers(); arrowL.clearLayers(); extraL.clearLayers(); rp.marker = null; drawNotes(cur.notes); drawSites();
   drawFaint(cur, trackL); if (part === 'all') drawMarks(cur, trackL);
-  guide.aheadHalo = L.polyline([], {color: '#fff', weight: 16, opacity: .95}).addTo(trackL);
-  guide.ahead = L.polyline([], {color: '#ff7a1a', weight: 11}).addTo(trackL);
+  guide.aheadHalo = L.polyline([], {color: '#4b35b3', weight: 15, opacity: 1, lineJoin: 'round', lineCap: 'round'}).addTo(trackL);
+  guide.ahead = L.polyline([], {color: '#7a5cff', weight: 10, lineJoin: 'round', lineCap: 'round'}).addTo(trackL);
   guide.aheadArrows = L.layerGroup().addTo(trackL); guide.lastPaint = -1;
   L.marker(P.pts[0], {icon: pinIcon('D', '#1fa463')}).addTo(trackL);
-  L.marker(P.pts[P.pts.length - 1], {icon: pinIcon('A', '#0f3b2e')}).addTo(trackL);
+  L.marker(P.pts[P.pts.length - 1], {icon: pinIcon('A', '#1f2a37')}).addTo(trackL);
   $('#title').textContent = cur.name; setBack(true);
   show('guide'); $('#banner').className = ''; $('#s-guide').classList.add('min');
   const ph0 = part === 'all' ? phases(cur)[0].k : part;
@@ -1700,12 +1828,30 @@ function startGuide(part, sim) {
 }
 function paintAhead() {
   const g = guide; if (!g || g.lastPaint === g.idx) return; g.lastPaint = g.idx;
-  const P = g.P, a = P.pts.slice(g.idx, g.idx + 101); if (a.length < 2) { g.ahead.setLatLngs([]); g.aheadHalo.setLatLngs([]); g.aheadArrows.clearLayers(); return }
+  const P = g.P, a = aheadPart(P.pts, g.idx); if (a.length < 2) { g.ahead.setLatLngs([]); g.aheadHalo.setLatLngs([]); g.aheadArrows.clearLayers(); return }
   let col = g.part === 'all' ? PH.tour1.c : PH[g.part].c;
-  if (g.part === 'all') { const s = g.stages.filter(x => x.i <= g.idx).slice(-1)[0]; const k = s ? s.to : phases(cur)[0].k; col = k === 'trajet' ? '#5f6b66' : PH[k].c }
-  const sm = smooth(a); g.aheadHalo.setLatLngs(sm); g.ahead.setLatLngs(sm); g.ahead.setStyle({color: col});
-  g.aheadArrows.clearLayers(); const rs = resample(sm, 70);
-  for (let i = 1; i < rs.length; i++) L.marker([(rs[i - 1][0] + rs[i][0]) / 2, (rs[i - 1][1] + rs[i][1]) / 2], {icon: arrowIcon(bearing(rs[i - 1], rs[i]), col, 0), interactive: false, keyboard: false}).addTo(g.aheadArrows);
+  if (g.part === 'all') { const s = g.stages.filter(x => x.i <= g.idx).slice(-1)[0]; const k = s ? s.to : phases(cur)[0].k; col = k === 'trajet' ? '#7a5cff' : PH[k].c }
+  // Tracé calé sur les routes : on le dessine tel quel (le lisser le ferait couper les virages et sortir de la route)
+  const sm = P.snapped ? a : smooth(a);
+  // Style « appli de navigation » : une seule ligne pleine avec un bord plus foncé, sans flèches
+  g.aheadHalo.setLatLngs(sm); g.aheadHalo.setStyle({color: shade(col, -.35)}); g.ahead.setLatLngs(sm); g.ahead.setStyle({color: col});
+  g.aheadArrows.clearLayers();
+}
+// Morceau de tracé à montrer devant : environ 800 m, mais on s'arrête avant que la ligne
+// revienne sur elle-même (boucles, parkings, rues faites deux fois) pour qu'elle ne se chevauche pas
+function aheadPart(pts, i0) {
+  const out = [], end = Math.min(pts.length, i0 + 100);
+  for (let i = i0; i < end; i++) {
+    const p = pts[i];
+    if (out.length > 18) { let back = false; for (let j = 0; j < out.length - 12; j++) if (dist(out[j], p) < 22) { back = true; break } if (back) break }
+    out.push(p);
+  }
+  return out;
+}
+// Assombrit (f < 0) ou éclaircit (f > 0) une couleur #rrggbb
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 }
 function etaMs(frac) {
   if (!guide) return 0;
@@ -1750,8 +1896,21 @@ function glideStep(ts) {
   const f = Math.min(1, Math.max(0, (ts - g.t0) / g.dur));
   const p = [g.a[0] + (g.b[0] - g.a[0]) * f, g.a[1] + (g.b[1] - g.a[1]) * f];
   me.setLatLng(p); meAcc.setLatLng(p);
-  if (follow && view === 'guide' && guide && guide.started) map.panTo(p, {animate: false});
+  if (follow && view === 'guide' && guide && guide.started) {
+    map.panTo(p, {animate: false});
+    // sécurité : si la carte n'est pas exactement centrée sur la position, on force
+    const d = map.latLngToContainerPoint(p).subtract(map.getSize().divideBy(2));
+    if (Math.abs(d.x) > 2 || Math.abs(d.y) > 2) map.setView(p, map.getZoom(), {animate: false, reset: true});
+  }
+  placeNavMe();
   if (f < 1) requestAnimationFrame(glideStep); else g.done = true;
+}
+// La flèche de la vue de conduite est posée exactement là où est la position sur l'écran
+function placeNavMe() {
+  const nm = $('#navMe'), el = navOn && me && me.getElement();
+  if (!el) { nm.style.left = nm.style.top = ''; return }
+  const r = el.getBoundingClientRect(); if (!r.width) return;
+  nm.style.left = (r.left + r.width / 2) + 'px'; nm.style.top = (r.top + r.height / 2) + 'px';
 }
 function onGuideFix(p) {
   if (!guide) return;
@@ -1812,7 +1971,7 @@ function onGuideFix(p) {
       if (g.part !== 'all') {
         const endP = phases(cur).filter(q => q.k === g.part).slice(-1)[0].to;
         const dm = sortedMarks(cur).find(x => (x.type === 'dumpMid' || x.type === 'dumpEnd') && x.t >= endP - 1);
-        const site = (dm && dm.site) || cur.kind; showDumpBtn(site); say(endTxt + ' Direction ' + SITE[site].say);
+        const site = (dm && dm.site) || siteOf(cur.kind); showDumpBtn(site); say(endTxt + ' Direction ' + SITE[site].say);
       } else say(endTxt);
     }
     placeFab(); return;
