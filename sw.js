@@ -4,9 +4,9 @@
    - Les morceaux de carte (OpenFreeMap) déjà affichés sont gardés pour les revoir sans réseau.
      Un morceau du zoom 14 couvre environ 2 km : au-delà, la carte zoome dans ce morceau, donc pas de flou.
    - Les services en ligne (équipe, rues, itinéraires) ne passent pas par ici. */
-const APP = 'app-v8', LIBS = 'libs-v2', TILES = 'tuiles-v2';
+const APP = 'app-v9', LIBS = 'libs-v2', TILES = 'tuiles-v2';
 const MAX_TILES = 3000, TILE_DAYS = 30;
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'images/camion.webp', 'images/vide.webp', 'images/poubelle-om.webp', 'images/poubelle-cs.webp', 'images/collectif.webp', 'images/vidage.webp', 'images/equipe.webp'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'images/camion.webp', 'images/vide.webp', 'images/poubelle-om.webp', 'images/poubelle-cs.webp', 'images/collectif.webp', 'images/vidage.webp', 'images/equipe.webp', 'images/poubelle-verre.webp', 'images/poubelle-bio.webp', 'images/colonne-verre.webp', 'images/balayeuse.webp', 'images/corbeille.webp', 'images/laveuse.webp', 'images/benne.webp', 'images/camion-grue.webp', 'images/encombrants.webp', 'images/dechets-verts.webp', 'images/dechetterie.webp', 'images/deneigeuse.webp', 'images/saleuse.webp', 'images/lame-neige.webp', 'images/depot-sel.webp', 'images/camionnette.webp', 'images/journaux.webp', 'images/repas.webp', 'images/depot.webp', 'images/bus.webp', 'images/voiture-ronde.webp', 'images/utilitaire.webp'];
 const LIB_URLS = [
   'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css',
   'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js',

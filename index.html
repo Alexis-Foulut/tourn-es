@@ -790,13 +790,13 @@ const nt = k => NT[k] || NT.autre;
 // Les clés OM / CS / COM / CCS du ripeur ne changent pas : les tournées déjà enregistrées restent lisibles.
 const METIERS = {
   ripeur: {acc: ['#ff8a1f', '#f27200', '#ffa23d'], s: 'Ripeur', l: 'Ripeur – collecte des déchets', kinds: ['OM', 'CS', 'VER', 'BIO', 'COM', 'CCS'], sites: ['OM', 'CS', 'VE', 'BI'], base: 'la boîte', at: 'à la boîte', dump: 'vidage', stop: 'bac', stopL: 'Bac / point de collecte', first: 'Au premier bac', last: 'Dernier bac', kl: 'Type de collecte'},
-  proprete: {acc: ['#17b3c7', '#0b8fa3', '#4fd0e0'], ico: '<path d="M15 3l-3.5 8"/><path d="M7 11h9l2.5 10h-14z"/><path d="M9 15v6M12.5 15v6"/>', s: 'Propreté', l: 'Propreté urbaine (balayeuse, corbeilles)', kinds: ['BAL', 'COR', 'LAV'], sites: ['VID'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'corbeille', stopL: 'Corbeille / point à nettoyer', first: 'À la première corbeille', last: 'Dernière corbeille'},
-  encombrants: {acc: ['#d4843f', '#b0652a', '#e9a066'], ico: '<path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 12a2 2 0 014 0v2h10v-2a2 2 0 014 0v6H3z"/><path d="M6 18v2M18 18v2"/>', s: 'Encombrants', l: 'Encombrants et déchets verts', kinds: ['ENC', 'DV'], sites: ['DEC'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'arrêt', stopL: 'Arrêt / dépôt à ramasser', first: 'Au premier arrêt', last: 'Dernier arrêt'},
-  salage: {acc: ['#3d8bff', '#2a6fe0', '#6aa8ff'], ico: '<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>', s: 'Salage', l: 'Salage et déneigement', kinds: ['SAL', 'DEN'], sites: ['SEL'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'point', stopL: 'Point à traiter', first: 'Au premier point', last: 'Dernier point'},
-  portage: {acc: ['#ff6a4d', '#e04b30', '#ff8f76'], ico: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', s: 'Portage', l: 'Portage (journaux, repas à domicile)', kinds: ['JRN', 'REP'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'client', stopL: 'Client / livraison', first: 'Au premier client', last: 'Dernier client'},
-  scolaire: {acc: ['#f0a800', '#cf8c00', '#ffc533'], ico: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>', s: 'Scolaire', l: 'Transport scolaire', kinds: ['SCO'], sites: [], base: 'le dépôt', at: 'au dépôt', dump: null, stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt', kl: 'Type de circuit'},
-  ronde: {acc: ['#7c6cf0', '#5d4de0', '#9e92f6'], ico: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', s: 'Rondes', l: 'Rondes de sécurité', kinds: ['RON'], sites: [], base: 'le point de départ', at: 'au point de départ', dump: null, stop: 'point', stopL: 'Point de contrôle', first: 'Au premier point', last: 'Dernier point'},
-  autre: {acc: ['#2fb36a', '#1f9455', '#55cc88'], ico: '<path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>', s: 'Autre', l: 'Autre tournée', kinds: ['TRN'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt'}
+  proprete: {img: 'balayeuse', acc: ['#17b3c7', '#0b8fa3', '#4fd0e0'], ico: '<path d="M15 3l-3.5 8"/><path d="M7 11h9l2.5 10h-14z"/><path d="M9 15v6M12.5 15v6"/>', s: 'Propreté', l: 'Propreté urbaine (balayeuse, corbeilles)', kinds: ['BAL', 'COR', 'LAV'], sites: ['VID'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'corbeille', stopL: 'Corbeille / point à nettoyer', first: 'À la première corbeille', last: 'Dernière corbeille'},
+  encombrants: {img: 'camion-grue', acc: ['#d4843f', '#b0652a', '#e9a066'], ico: '<path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 12a2 2 0 014 0v2h10v-2a2 2 0 014 0v6H3z"/><path d="M6 18v2M18 18v2"/>', s: 'Encombrants', l: 'Encombrants et déchets verts', kinds: ['ENC', 'DV'], sites: ['DEC'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'arrêt', stopL: 'Arrêt / dépôt à ramasser', first: 'Au premier arrêt', last: 'Dernier arrêt'},
+  salage: {img: 'deneigeuse', acc: ['#3d8bff', '#2a6fe0', '#6aa8ff'], ico: '<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>', s: 'Salage', l: 'Salage et déneigement', kinds: ['SAL', 'DEN'], sites: ['SEL'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'point', stopL: 'Point à traiter', first: 'Au premier point', last: 'Dernier point'},
+  portage: {img: 'camionnette', acc: ['#ff6a4d', '#e04b30', '#ff8f76'], ico: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', s: 'Portage', l: 'Portage (journaux, repas à domicile)', kinds: ['JRN', 'REP'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'client', stopL: 'Client / livraison', first: 'Au premier client', last: 'Dernier client'},
+  scolaire: {img: 'bus', acc: ['#f0a800', '#cf8c00', '#ffc533'], ico: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>', s: 'Scolaire', l: 'Transport scolaire', kinds: ['SCO'], sites: [], base: 'le dépôt', at: 'au dépôt', dump: null, stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt', kl: 'Type de circuit'},
+  ronde: {img: 'voiture-ronde', acc: ['#7c6cf0', '#5d4de0', '#9e92f6'], ico: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', s: 'Rondes', l: 'Rondes de sécurité', kinds: ['RON'], sites: [], base: 'le point de départ', at: 'au point de départ', dump: null, stop: 'point', stopL: 'Point de contrôle', first: 'Au premier point', last: 'Dernier point'},
+  autre: {img: 'utilitaire', acc: ['#2fb36a', '#1f9455', '#55cc88'], ico: '<path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>', s: 'Autre', l: 'Autre tournée', kinds: ['TRN'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt'}
 };
 const DUMPW = {
   vidage: {n: 'vidage', N: 'Vidage', the: 'le vidage', done: 'Vidage fait', noted: 'Vidage noté', q: 'vides'},
@@ -808,21 +808,20 @@ const KINDS = {
   CS: {tag: 'CS', l: 'Sélectif (bacs jaunes)', short: 'Sélectif', c: '#ffcf1a', art: 'poubelle-cs', site: 'CS', m: 'ripeur'},
   COM: {tag: 'Coll. OM', l: 'Collectif OM', c: '#8fa397', art: 'collectif', site: 'OM', coll: 1, m: 'ripeur'},
   CCS: {tag: 'Coll. CS', l: 'Collectif CS', c: '#ffcf1a', art: 'collectif', site: 'CS', coll: 1, m: 'ripeur'},
-  // Verre et biodéchets : en attendant leurs images, la poubelle verte recolorée
-  VER: {tag: 'Verre', l: 'Verre', c: '#22b5a0', art: 'poubelle-om', fx: 'hue-rotate(45deg) saturate(1.1)', site: 'VE', m: 'ripeur'},
-  BIO: {tag: 'Bio', l: 'Biodéchets', c: '#9a6a3c', art: 'poubelle-om', fx: 'hue-rotate(-75deg) saturate(.55) brightness(.85)', site: 'BI', m: 'ripeur'},
-  BAL: {tag: 'Balayage', l: 'Balayage (balayeuse)', short: 'Balayage', c: '#38b2c8', site: 'VID', m: 'proprete'},
-  COR: {tag: 'Corbeilles', l: 'Corbeilles de rue', c: '#8fa397', site: 'VID', coll: 1, m: 'proprete'},
-  LAV: {tag: 'Lavage', l: 'Lavage (voirie, bacs)', short: 'Lavage', c: '#2f7bff', site: 'VID', m: 'proprete'},
-  ENC: {tag: 'Encombrants', l: 'Encombrants', c: '#c08550', site: 'DEC', coll: 1, m: 'encombrants'},
-  DV: {tag: 'Verts', l: 'Déchets verts', c: '#5fae3a', site: 'DEC', coll: 1, m: 'encombrants'},
-  SAL: {tag: 'Salage', l: 'Salage des routes', short: 'Salage', c: '#c9d3dc', site: 'SEL', m: 'salage'},
-  DEN: {tag: 'Neige', l: 'Déneigement', c: '#8cbcff', site: 'SEL', m: 'salage'},
-  JRN: {tag: 'Journaux', l: 'Portage de journaux', short: 'Journaux', c: '#d4a72c', site: 'DEP', coll: 1, m: 'portage'},
-  REP: {tag: 'Repas', l: 'Repas à domicile', c: '#ff7a59', site: 'DEP', coll: 1, m: 'portage'},
-  SCO: {tag: 'Scolaire', l: 'Circuit scolaire', c: '#ffb81c', site: null, coll: 1, m: 'scolaire'},
-  RON: {tag: 'Ronde', l: 'Ronde de surveillance', c: '#7c6cf0', site: null, coll: 1, m: 'ronde'},
-  TRN: {tag: 'Tournée', l: 'Tournée', c: '#ff8a1f', site: 'DEP', coll: 1, m: 'autre'}
+  VER: {tag: 'Verre', l: 'Verre', c: '#22b5a0', art: 'poubelle-verre', site: 'VE', m: 'ripeur'},
+  BIO: {tag: 'Bio', l: 'Biodéchets', c: '#9a6a3c', art: 'poubelle-bio', site: 'BI', m: 'ripeur'},
+  BAL: {tag: 'Balayage', l: 'Balayage (balayeuse)', short: 'Balayage', c: '#38b2c8', art: 'balayeuse', site: 'VID', m: 'proprete'},
+  COR: {tag: 'Corbeilles', l: 'Corbeilles de rue', c: '#8fa397', art: 'corbeille', site: 'VID', coll: 1, m: 'proprete'},
+  LAV: {tag: 'Lavage', l: 'Lavage (voirie, bacs)', short: 'Lavage', c: '#2f7bff', art: 'laveuse', site: 'VID', m: 'proprete'},
+  ENC: {tag: 'Encombrants', l: 'Encombrants', c: '#c08550', art: 'encombrants', site: 'DEC', coll: 1, m: 'encombrants'},
+  DV: {tag: 'Verts', l: 'Déchets verts', c: '#5fae3a', art: 'dechets-verts', site: 'DEC', coll: 1, m: 'encombrants'},
+  SAL: {tag: 'Salage', l: 'Salage des routes', short: 'Salage', c: '#c9d3dc', art: 'saleuse', site: 'SEL', m: 'salage'},
+  DEN: {tag: 'Neige', l: 'Déneigement', c: '#8cbcff', art: 'lame-neige', site: 'SEL', m: 'salage'},
+  JRN: {tag: 'Journaux', l: 'Portage de journaux', short: 'Journaux', c: '#d4a72c', art: 'journaux', site: 'DEP', coll: 1, m: 'portage'},
+  REP: {tag: 'Repas', l: 'Repas à domicile', c: '#ff7a59', art: 'repas', site: 'DEP', coll: 1, m: 'portage'},
+  SCO: {tag: 'Scolaire', l: 'Circuit scolaire', c: '#ffb81c', art: 'bus', site: null, coll: 1, m: 'scolaire'},
+  RON: {tag: 'Ronde', l: 'Ronde de surveillance', c: '#7c6cf0', art: 'voiture-ronde', site: null, coll: 1, m: 'ronde'},
+  TRN: {tag: 'Tournée', l: 'Tournée', c: '#ff8a1f', art: 'utilitaire', site: 'DEP', coll: 1, m: 'autre'}
 };
 function normKind(k) { return KINDS[k] ? k : 'OM' }
 const MET = k => METIERS[KINDS[normKind(k)].m];
@@ -840,12 +839,12 @@ const kindBadge = (k, extra = '') => `<span class="kind ${normKind(k)}"${extra}>
 const SITE = {
   OM: {tag: 'OM', l: 'Incinérateur', full: 'Incinérateur (OM)', say: 'l\'incinérateur'},
   CS: {tag: 'CS', l: 'Altriane', full: 'Altriane (CS)', say: 'Altriane'},
-  VE: {tag: 'Verre', l: 'Vidage verre', full: 'Vidage du verre', say: 'le vidage du verre', c: '#22b5a0'},
-  BI: {tag: 'Bio', l: 'Vidage biodéchets', full: 'Vidage des biodéchets', say: 'le vidage des biodéchets', c: '#9a6a3c'},
-  VID: {tag: 'V', l: 'Point de vidage', full: 'Point de vidage', say: 'le point de vidage', c: '#38b2c8'},
-  DEC: {tag: 'D', l: 'Déchetterie', full: 'Déchetterie', say: 'la déchetterie', c: '#c08550'},
-  SEL: {tag: 'S', l: 'Dépôt de sel', full: 'Dépôt de sel', say: 'le dépôt de sel', c: '#c9d3dc'},
-  DEP: {tag: 'D', l: 'Dépôt', full: 'Dépôt (recharge)', say: 'le dépôt', c: '#ff8a1f'}
+  VE: {img: 'colonne-verre', tag: 'Verre', l: 'Vidage verre', full: 'Vidage du verre', say: 'le vidage du verre', c: '#22b5a0'},
+  BI: {img: 'poubelle-bio', tag: 'Bio', l: 'Vidage biodéchets', full: 'Vidage des biodéchets', say: 'le vidage des biodéchets', c: '#9a6a3c'},
+  VID: {img: 'benne', tag: 'V', l: 'Point de vidage', full: 'Point de vidage', say: 'le point de vidage', c: '#38b2c8'},
+  DEC: {img: 'dechetterie', tag: 'D', l: 'Déchetterie', full: 'Déchetterie', say: 'la déchetterie', c: '#c08550'},
+  SEL: {img: 'depot-sel', tag: 'S', l: 'Dépôt de sel', full: 'Dépôt de sel', say: 'le dépôt de sel', c: '#c9d3dc'},
+  DEP: {img: 'depot', tag: 'D', l: 'Dépôt', full: 'Dépôt (recharge)', say: 'le dépôt', c: '#ff8a1f'}
 };
 // Couleurs des pastilles des nouveaux types et lieux (celles du ripeur sont dans le CSS)
 (() => {
@@ -1529,7 +1528,7 @@ function goHome() {
   const list = $('#list');
   const note = hid ? `<div class="hidden-note">${hid} tournée${hid > 1 ? 's' : ''} d'un autre métier ${hid > 1 ? 'sont cachées' : 'est cachée'}. Change de métier en haut pour ${hid > 1 ? 'les' : 'la'} voir.</div>` : '';
   if (!tours.length && !DB.loaded) list.innerHTML = '';
-  else if (!mine.length) list.innerHTML = `<div class="empty">${M.ico ? `<svg class="i" viewBox="0 0 24 24" style="width:54px;height:54px;color:var(--y)">${M.ico}</svg>` : '<img class="art" src="images/camion.webp" alt="" decoding="async">'}<b>Aucune tournée ${M.s === 'Autre' ? '' : '(' + esc(M.s.toLowerCase()) + ') '}pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant ${esc(curM().base)}.</div>`;
+  else if (!mine.length) list.innerHTML = `<div class="empty">${M.img ? `<img class="art" src="images/${M.img}.webp" alt="" decoding="async">` : M.ico ? `<svg class="i" viewBox="0 0 24 24" style="width:54px;height:54px;color:var(--y)">${M.ico}</svg>` : '<img class="art" src="images/camion.webp" alt="" decoding="async">'}<b>Aucune tournée ${M.s === 'Autre' ? '' : '(' + esc(M.s.toLowerCase()) + ') '}pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant ${esc(curM().base)}.</div>`;
   else list.innerHTML = mine.slice().sort((a, b) => b.created - a.created).map(t => {
     const n2 = nTours(t);
     return `<button class="tour" data-id="${esc(t.id)}" style="--kc:${KCOL[t.kind] || '#ff8a1f'}"><span class="bin">${binArt(t.kind)}</span><div><div class="t-name">${kindBadges(t)}<span class="n">${esc(t.name)}</span></div><div class="t-meta">${ico('cal')}${esc(fmtDate(t.created))}${t.from ? ' · de ' + esc(t.from) : ''}</div><div class="t-chips"><span>${ico('route')}${fmtD(t.distance)}</span><span>${ico('clock')}${fmtH(t.activeMs)}</span>${t.marks.length ? `<span>${ico('layers')}${n2} tour${n2 > 1 ? 's' : ''}</span>` : ''}${t.notes.length ? `<span>${ico('pin')}${t.notes.length}</span>` : ''}</div></div>${ico('chev', 'i chev')}</button>`;
@@ -1594,9 +1593,10 @@ function applyMetier() {
   $('#recHint').lastChild.textContent = 'Lance le chrono en quittant ' + M.base + ', puis suis les boutons. Garde l\'écran allumé pendant la tournée.';
   const R = document.documentElement.style, h = M.acc[0], n = parseInt(h.slice(1), 16);
   R.setProperty('--y', h); R.setProperty('--y2', M.acc[1]); R.setProperty('--y3', M.acc[2]); R.setProperty('--yr', [n >> 16, n >> 8 & 255, n & 255].join(','));
-  $('#hIco').innerHTML = M.ico ? `<span class="mico"><svg class="i" viewBox="0 0 24 24">${M.ico}</svg></span>` : '<img class="art" src="images/vide.webp" alt="" decoding="async">';
+  $('#logo').firstElementChild.src = 'images/' + (M.img || 'camion') + '.webp';
+  $('#hIco').innerHTML = M.img ? `<img class="art" src="images/${M.img}.webp" alt="" decoding="async">` : M.ico ? `<span class="mico"><svg class="i" viewBox="0 0 24 24">${M.ico}</svg></span>` : '<img class="art" src="images/vide.webp" alt="" decoding="async">';
   $('#mChipT').textContent = M.s; $('#mChipDot').style.background = KINDS[M.kinds[0]].c; $('#mLink').textContent = M.s + ' · changer';
-  $('#sitesBtn').hidden = !M.dump; $('#sitesBtn').lastChild.textContent = M.dump ? 'Lieux de ' + DUMPW[M.dump].n : '';
+  $('#sitesBtn').hidden = !M.dump; $('#sitesBtn').firstElementChild.src = 'images/' + ((M.sites[0] && M.sites[0] !== 'OM' && SITE[M.sites[0]].img) || 'vidage') + '.webp'; $('#sitesBtn').lastChild.textContent = M.dump ? 'Lieux de ' + DUMPW[M.dump].n : '';
 }
 
 /* ---------- enregistrement ---------- */
