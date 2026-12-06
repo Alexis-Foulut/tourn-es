@@ -789,7 +789,7 @@ const nt = k => NT[k] || NT.autre;
 // Métiers : chacun a ses types de tournée, ses lieux (vidage, recharge…) et ses mots.
 // Les clés OM / CS / COM / CCS du ripeur ne changent pas : les tournées déjà enregistrées restent lisibles.
 const METIERS = {
-  ripeur: {acc: ['#ff8a1f', '#f27200', '#ffa23d'], s: 'Ripeur', l: 'Ripeur – collecte des déchets', kinds: ['OM', 'CS', 'COM', 'CCS'], sites: ['OM', 'CS'], base: 'la boîte', at: 'à la boîte', dump: 'vidage', stop: 'bac', stopL: 'Bac / point de collecte', first: 'Au premier bac', last: 'Dernier bac', kl: 'Type de collecte'},
+  ripeur: {acc: ['#ff8a1f', '#f27200', '#ffa23d'], s: 'Ripeur', l: 'Ripeur – collecte des déchets', kinds: ['OM', 'CS', 'VER', 'BIO', 'COM', 'CCS'], sites: ['OM', 'CS', 'VE', 'BI'], base: 'la boîte', at: 'à la boîte', dump: 'vidage', stop: 'bac', stopL: 'Bac / point de collecte', first: 'Au premier bac', last: 'Dernier bac', kl: 'Type de collecte'},
   proprete: {acc: ['#17b3c7', '#0b8fa3', '#4fd0e0'], ico: '<path d="M15 3l-3.5 8"/><path d="M7 11h9l2.5 10h-14z"/><path d="M9 15v6M12.5 15v6"/>', s: 'Propreté', l: 'Propreté urbaine (balayeuse, corbeilles)', kinds: ['BAL', 'COR', 'LAV'], sites: ['VID'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'corbeille', stopL: 'Corbeille / point à nettoyer', first: 'À la première corbeille', last: 'Dernière corbeille'},
   encombrants: {acc: ['#d4843f', '#b0652a', '#e9a066'], ico: '<path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 12a2 2 0 014 0v2h10v-2a2 2 0 014 0v6H3z"/><path d="M6 18v2M18 18v2"/>', s: 'Encombrants', l: 'Encombrants et déchets verts', kinds: ['ENC', 'DV'], sites: ['DEC'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'arrêt', stopL: 'Arrêt / dépôt à ramasser', first: 'Au premier arrêt', last: 'Dernier arrêt'},
   salage: {acc: ['#3d8bff', '#2a6fe0', '#6aa8ff'], ico: '<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>', s: 'Salage', l: 'Salage et déneigement', kinds: ['SAL', 'DEN'], sites: ['SEL'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'point', stopL: 'Point à traiter', first: 'Au premier point', last: 'Dernier point'},
@@ -808,6 +808,9 @@ const KINDS = {
   CS: {tag: 'CS', l: 'Sélectif (bacs jaunes)', short: 'Sélectif', c: '#ffcf1a', art: 'poubelle-cs', site: 'CS', m: 'ripeur'},
   COM: {tag: 'Coll. OM', l: 'Collectif OM', c: '#8fa397', art: 'collectif', site: 'OM', coll: 1, m: 'ripeur'},
   CCS: {tag: 'Coll. CS', l: 'Collectif CS', c: '#ffcf1a', art: 'collectif', site: 'CS', coll: 1, m: 'ripeur'},
+  // Verre et biodéchets : en attendant leurs images, la poubelle verte recolorée
+  VER: {tag: 'Verre', l: 'Verre', c: '#22b5a0', art: 'poubelle-om', fx: 'hue-rotate(45deg) saturate(1.1)', site: 'VE', m: 'ripeur'},
+  BIO: {tag: 'Bio', l: 'Biodéchets', c: '#9a6a3c', art: 'poubelle-om', fx: 'hue-rotate(-75deg) saturate(.55) brightness(.85)', site: 'BI', m: 'ripeur'},
   BAL: {tag: 'Balayage', l: 'Balayage (balayeuse)', short: 'Balayage', c: '#38b2c8', site: 'VID', m: 'proprete'},
   COR: {tag: 'Corbeilles', l: 'Corbeilles de rue', c: '#8fa397', site: 'VID', coll: 1, m: 'proprete'},
   LAV: {tag: 'Lavage', l: 'Lavage (voirie, bacs)', short: 'Lavage', c: '#2f7bff', site: 'VID', m: 'proprete'},
@@ -837,6 +840,8 @@ const kindBadge = (k, extra = '') => `<span class="kind ${normKind(k)}"${extra}>
 const SITE = {
   OM: {tag: 'OM', l: 'Incinérateur', full: 'Incinérateur (OM)', say: 'l\'incinérateur'},
   CS: {tag: 'CS', l: 'Altriane', full: 'Altriane (CS)', say: 'Altriane'},
+  VE: {tag: 'Verre', l: 'Vidage verre', full: 'Vidage du verre', say: 'le vidage du verre', c: '#22b5a0'},
+  BI: {tag: 'Bio', l: 'Vidage biodéchets', full: 'Vidage des biodéchets', say: 'le vidage des biodéchets', c: '#9a6a3c'},
   VID: {tag: 'V', l: 'Point de vidage', full: 'Point de vidage', say: 'le point de vidage', c: '#38b2c8'},
   DEC: {tag: 'D', l: 'Déchetterie', full: 'Déchetterie', say: 'la déchetterie', c: '#c08550'},
   SEL: {tag: 'S', l: 'Dépôt de sel', full: 'Dépôt de sel', say: 'le dépôt de sel', c: '#c9d3dc'},
@@ -845,7 +850,7 @@ const SITE = {
 // Couleurs des pastilles des nouveaux types et lieux (celles du ripeur sont dans le CSS)
 (() => {
   const txt = c => { const n = parseInt(c.slice(1), 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .62 ? '#1b1f23' : '#fff' };
-  const css = Object.keys(KINDS).filter(k => KINDS[k].m !== 'ripeur').map(k => [k, KINDS[k].c]).concat(Object.keys(SITE).filter(k => SITE[k].c).map(k => [k, SITE[k].c]));
+  const css = Object.keys(KINDS).filter(k => !['OM', 'CS', 'COM', 'CCS'].includes(k)).map(k => [k, KINDS[k].c]).concat(Object.keys(SITE).filter(k => SITE[k].c).map(k => [k, SITE[k].c]));
   const st = document.createElement('style'); st.textContent = css.map(([k, c]) => `.kind.${k}{background:${c};color:${txt(c)}}`).join(''); document.head.appendChild(st);
 })();
 // Métier choisi sur ce téléphone (ripeur par défaut)
@@ -1129,7 +1134,7 @@ const ICO = {
 };
 const KCOL = Object.fromEntries(Object.keys(KINDS).map(k => [k, KINDS[k].c]));
 const KART = Object.fromEntries(Object.keys(KINDS).filter(k => KINDS[k].art).map(k => [k, KINDS[k].art]));
-const binArt = k => KART[k] ? `<img class="art" src="images/${KART[k]}.webp" alt="" decoding="async">` : `<svg class="i" viewBox="0 0 24 24" style="color:${KINDS[normKind(k)].c}">${MET(k).ico || ''}</svg>`;
+const binArt = k => KART[k] ? `<img class="art" src="images/${KART[k]}.webp" alt="" decoding="async"${KINDS[k].fx ? ` style="filter:${KINDS[k].fx} drop-shadow(0 3px 4px rgba(0,0,0,.25))"` : ''}>` : `<svg class="i" viewBox="0 0 24 24" style="color:${KINDS[normKind(k)].c}">${MET(k).ico || ''}</svg>`;
 const ico = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${ICO[n]}</svg>`;
 function paintTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
