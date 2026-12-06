@@ -243,6 +243,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:44px}
 .tm .t-name{display:flex;gap:6px;align-items:center;font-weight:800}.tm .t-name .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tm small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 .tm button{border:0;border-radius:12px;min-height:40px;padding:0 12px;font:800 14px Nunito,sans-serif;background:var(--y);color:#fff}
+.tm button.soft{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .tm .ok{color:var(--mute);font-size:13px;font-weight:700;padding:0 6px}
 details.card summary{list-style:none;cursor:pointer;min-height:30px;display:flex;align-items:center}
 details.card summary::-webkit-details-marker{display:none}
@@ -259,6 +260,17 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .notes{display:grid;gap:8px;margin-top:10px}
 .note{display:grid;grid-template-columns:34px minmax(0,1fr) 40px;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:8px 6px 8px 8px}
 .note .nt{font-weight:700;font-size:14px}.note .nx{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.ntype{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.ntype button{display:flex;gap:8px;align-items:center;border:0;border-radius:12px;min-height:46px;padding:6px 8px;background:var(--soft);color:var(--ink);font:700 13.5px Nunito,sans-serif;text-align:left;box-shadow:inset 0 0 0 2px transparent}
+.ntype button.on{box-shadow:inset 0 0 0 2px var(--y);background:var(--card)}
+.ntype .ndot{width:28px;height:28px;border-radius:9px;font-size:12px;flex:none}
+.note small.by{display:block;color:var(--mute);font-size:11.5px;margin-top:1px}
+.addnote{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;margin-top:10px;border:0;border-radius:14px;min-height:46px;background:var(--soft);color:var(--ink);font:800 14.5px Nunito,sans-serif}
+.remp{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:var(--soft);box-shadow:inset 4px 0 0 #2f7bff;font-size:13.5px;line-height:1.35}
+.remp b{display:block;font-size:14.5px}
+.remp button{flex:none;border:0;background:none;color:var(--y);font:800 13px Nunito,sans-serif;padding:4px 2px;margin-left:auto}
+.locked .mk button,.locked #placeBtn{display:none}
+.locked .mk{grid-template-columns:36px minmax(0,1fr)}
 .ndot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font:800 14px Nunito,sans-serif}
 .muted{font-size:13px;color:var(--mute);margin:8px 0 0}
 #vShare{color:var(--y)}#vShare svg{color:var(--y)}
@@ -443,6 +455,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   <button class="grab" aria-label="Réduire ou agrandir le panneau"></button>
   <h2 id="vName"></h2>
   <p class="sub"><button class="kind" id="vKind" aria-label="Changer le type de collecte"></button><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="vDate"></span></p>
+  <div class="remp" id="vRemp" hidden><div><b id="vRempT"></b>Tu peux te faire guider et ajouter tes consignes. Ses étapes sont protégées.</div><button id="vUnlock">Modifier</button></div>
   <div class="stats">
     <div class="stat"><svg class="i" viewBox="0 0 24 24"><path d="M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4z"/><path d="M8 17h7a3 3 0 000-6H9a3 3 0 010-6h7"/></svg><b class="num" id="vDist"></b><span>Distance</span></div>
     <div class="stat"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b class="num" id="vTime"></b><span>Temps actif</span></div>
@@ -477,9 +490,10 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   </div>
 
   <div class="card" id="notesCard">
-    <h3>Bacs <small id="nCount"></small></h3>
+    <h3 id="nTitle">Consignes <small id="nCount"></small></h3>
     <div class="notes" id="vNotes"></div>
-    <p class="muted">Appui long sur la carte pour ajouter un bac.</p>
+    <button class="addnote" id="vAddNote"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter une consigne</button>
+    <p class="muted" id="nHint">Annoncée pendant le guidage, en approchant. Astuce : appui long sur la carte pour la placer à un endroit précis.</p>
   </div>
 
   <details class="card" id="stepsBox">
@@ -510,6 +524,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <button class="btn soft" id="gBack"><span>Rejoindre le tracé<small>Itinéraire</small></span></button>
     <button class="btn soft" id="gHere"><span>Reprendre ici<small>Je suis déjà en route</small></span></button>
   </div>
+  <button class="btn soft" id="gNote"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><path d="M12 6v6M9 9h6"/></svg>Ajouter une consigne ici</button>
 </section>
 
 <div class="modal" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
@@ -673,7 +688,12 @@ window.mapTheme = function (gl, dark) {
     setView(ll, z, o) { const v = {center: LL(ll)}; if (z != null) v.zoom = z - 1; if (o && o.animate) this.gl.easeTo(Object.assign(v, {duration: 400})); else this.gl.jumpTo(v); return this }
     getZoom() { return this.gl.getZoom() + 1 }
     getCenter() { const c = this.gl.getCenter(); return {lat: c.lat, lng: c.lng} }
-    getBounds() { const b = this.gl.getBounds(); return {contains: p => b.contains(LL(p))} }
+    getBounds() {
+      const b = this.gl.getBounds(), W = b.getWest(), E = b.getEast(), S = b.getSouth(), N = b.getNorth();
+      const box = (w, e, s, n) => ({contains: p => { const q = LL(p); return q[0] >= w && q[0] <= e && q[1] >= s && q[1] <= n },
+        pad: f => { const dx = (e - w) * f, dy = (n - s) * f; return box(w - dx, e + dx, s - dy, n + dy) }}); // pad(-.25) = cadre réduit
+      return box(W, E, S, N);
+    }
     panTo(ll, o) { if (o && o.animate === false) this.gl.jumpTo({center: LL(ll)}); else this.gl.easeTo({center: LL(ll), duration: 300}); return this }
     panBy(d) { this.gl.panBy([d[0], d[1]], {duration: 0}); return this }
     fitBounds(b, o = {}) {
@@ -1292,7 +1312,7 @@ function syncNav() {
   setNav(on); if (on) setRot(g.head);
 }
 addEventListener('resize', () => { if (navOn) map.gl.setPadding(navPad()) });
-map.on('contextmenu', e => { if (view === 'view' && cur && isColl(cur.kind)) addNote([e.latlng.lat, e.latlng.lng], cur) });
+map.on('contextmenu', e => { if (view === 'view' && cur) addNote([e.latlng.lat, e.latlng.lng], cur) });
 
 /* ---------- fenêtre (modale) ---------- */
 let modalOpen = false;
@@ -1311,18 +1331,36 @@ async function chooseSite(def, title) {
   const r = await modal(`<h3>${esc(title || 'Où vides-tu ?')}</h3><div class="choice">${o.map((k, i) => `<button class="btn ${i ? 'soft' : 'y'}" data-act="${k}"><span class="kind ${k}">${k}</span>${esc(SITE[k].full)}</button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
   return SITE[r] ? r : null;
 }
+// Fenêtre « consigne » : choix du type + texte (sert à ajouter et à modifier)
+async function noteForm(title, type, text, ok) {
+  let pick = type;
+  const r = await modal(`<h3>${esc(title)}</h3><p>Elle sera annoncée pendant le guidage, en approchant. Pratique pour un remplaçant.</p>
+    <div class="ntype">${Object.keys(NT).map(k => `<button type="button" data-t="${k}" class="${k === type ? 'on' : ''}"><span class="ndot" style="background:${NT[k].c}">${esc(NT[k].s)}</span>${esc(NT[k].l)}</button>`).join('')}</div>
+    <textarea id="nText" maxlength="140" placeholder="Précision : ex. 3 bacs derrière le portail, chien méchant, code 1234…">${esc(text || '')}</textarea>${btns(ok)}`,
+    d => d.querySelector('.ntype').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; pick = b.dataset.t; d.querySelectorAll('.ntype button').forEach(x => x.classList.toggle('on', x === b)) });
+  if (r !== 'ok') return null;
+  return {type: pick, text: ($('#nText') ? $('#nText').value : '').trim().slice(0, 140)};
+}
+const myName = () => team ? team.name : '';
+// quick = un seul appui pendant l'enregistrement d'une tournée collective (un bac, sans question)
 async function addNote(pos, target, after, quick) {
-  // Points = bacs (tournées collectives). Pendant l'enregistrement : un seul appui, sans question.
-  const type = 'bac';
-  const r = quick ? 'ok' : await modal(`<h3>Ajouter un bac</h3><p>Il sera annoncé pendant le guidage, en approchant.</p><textarea id="nText" maxlength="140" placeholder="Précision (facultatif) : ex. 3 bacs derrière le portail"></textarea>${btns('Ajouter le bac')}`);
-  if (r !== 'ok') return;
-  const text = quick ? '' : ($('#nText') ? $('#nText').value : '').trim().slice(0, 140);
+  const f = quick ? {type: 'bac', text: ''} : await noteForm('Ajouter une consigne', isColl(target.kind) ? 'bac' : 'attention', '', 'Ajouter');
+  if (!f) return null;
   target.notes = target.notes || [];
-  const n = {lat: +pos[0].toFixed(6), lng: +pos[1].toFixed(6), type, text, t: Date.now()};
+  const n = {lat: +pos[0].toFixed(6), lng: +pos[1].toFixed(6), type: f.type, text: f.text, t: Date.now()};
   if (target === rec) n.at = activeNow();
+  if (myName()) n.by = myName();
+  n.own = true; // ajoutée sur ce téléphone (pas envoyée : cleanTour ne la garde pas)
   target.notes.push(n);
   if (after) after(); else { save(KEY, tours); drawNotes(target.notes); renderNotes() }
-  toast(quick ? 'Bac n° ' + target.notes.length + ' ajouté' : 'Bac ajouté'); if (quick) { say('Bac'); try { navigator.vibrate && navigator.vibrate(40) } catch (e) {} }
+  if (quick) { toast('Bac n° ' + target.notes.length + ' ajouté'); say('Bac'); try { navigator.vibrate && navigator.vibrate(40) } catch (e) {} }
+  else toast(nt(f.type).l + ' ajouté');
+  return n;
+}
+async function editNote(i) {
+  const n = cur.notes[i]; if (!n) return;
+  const f = await noteForm('Modifier la consigne', n.type, n.text, 'Enregistrer'); if (!f) return;
+  n.type = f.type; n.text = f.text; save(KEY, tours); drawNotes(cur.notes); renderNotes(); toast('Consigne modifiée');
 }
 
 /* ---------- GPS & écran ---------- */
@@ -1582,7 +1620,7 @@ function paintRec() {
   b.innerHTML = `<svg viewBox="0 0 24 24">${rec.running ? ICO.pause : ICO.play}</svg>`;
   b.setAttribute('aria-label', !started ? 'Démarrer' : rec.running ? 'Pause' : 'Reprendre');
   $('#bNote').disabled = !started; $('#bStop').disabled = !started;
-  const coll = isColl(started ? rec.kind : setupKind); $('#bNote').style.visibility = coll ? '' : 'hidden'; $('#rNotesW').hidden = !coll;
+  const coll = isColl(started ? rec.kind : setupKind); $('#bNote').lastChild.textContent = coll ? '+ Bac' : '+ Consigne'; $('#rNotesW').lastChild.textContent = coll ? ' bac(s)' : ' consigne(s)';
   paintStage(); tickRec(); placeFab();
 }
 $('#bPlay').onclick = () => {
@@ -1600,7 +1638,7 @@ $('#bPlay').onclick = () => {
   persistRec(); paintRec();
 };
 $('#recName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#recName').blur() });
-$('#bNote').onclick = () => { const p = myPos(); if (!p) return toast('Position GPS pas encore trouvée'); addNote(p, rec, () => { persistRec(); drawNotes(rec.notes); tickRec() }, true) };
+$('#bNote').onclick = () => { const p = myPos(); if (!p) return toast('Position GPS pas encore trouvée'); addNote(p, rec, () => { persistRec(); drawNotes(rec.notes); tickRec() }, isColl(rec.kind)) };
 $('#bStop').onclick = async () => {
   if (!await confirmBox('Terminer la tournée ?', 'Elle sera enregistrée. Tu pourras placer les étapes manquantes plus tard.', 'Terminer', 'g')) return;
   finishRec();
@@ -1652,7 +1690,7 @@ function openTour(id, keep) {
   if (!keep) { stopReplay(); filter = 'all' }
   if (filter !== 'all' && !partsOf(cur).includes(filter)) filter = 'all';
   $('#title').textContent = cur.name; setBack(true);
-  $('#vName').textContent = cur.name; $('#vDate').textContent = fmtDate(cur.created) + (cur.from ? ' · de ' + cur.from : ''); paintShare();
+  paintRemp(); $('#vName').textContent = cur.name; $('#vDate').textContent = fmtDate(cur.created) + (cur.from ? ' · de ' + cur.from : ''); paintShare();
   $('#vKind').className = 'kind ' + cur.kind; $('#vKind').textContent = KINDS[cur.kind].tag + (kind2Of(cur) !== cur.kind ? ' + ' + KINDS[kind2Of(cur)].tag : '');
   $('#vDist').textContent = fmtD(cur.distance); $('#vTime').textContent = fmtH(cur.activeMs); $('#vPause').textContent = fmtH(cur.pauseMs || 0);
   drawSites(); drawTour(cur, filter); drawNotes(cur.notes);
@@ -1790,6 +1828,7 @@ function renderFilters() {
 }
 $('#filters').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; drawTour(cur, filter); renderFilters(); renderSteps(); fit(filter === 'all' ? flat(cur) : partRaw(cur, filter)) };
 $('#vKind').onclick = async () => {
+  if (lockedT(cur)) return;
   const r = await modal(`<h3>Type de collecte</h3><div class="choice">${Object.keys(KINDS).map(k => `<button class="btn ${cur.kind === k ? 'y' : 'soft'}" data-act="${k}">${kindBadge(k)}${esc(KINDS[k].l)}<small style="margin-left:auto">${esc(SITE[siteOf(k)].l)}</small></button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
   if (KINDS[r]) {
     cur.kind = r; for (const s of cur.marks) if (s.type === 'start2' && s.k2) s.k2 = otherKind(r); // le 2e tour garde « l'autre type »
@@ -1823,6 +1862,7 @@ $('#vMarks').onclick = async e => {
   if (await confirmBox('Retirer cette étape ?', MK[x.type].l, 'Retirer', 'g')) { cur.marks.splice(+b.dataset.delm, 1); refresh() }
 };
 $('#placeBtn').onclick = async () => {
+  if (lockedT(cur)) return;
   if (rp.pts.length < 2) return;
   stopReplay(true);
   const p = rpAt(rp.t); rpDraw();
@@ -1837,17 +1877,47 @@ $('#placeBtn').onclick = async () => {
   cur.marks = cur.marks.filter(x => x.type !== r); cur.marks.push(m);
   refresh(); toast(MK[r].l + ' placé');
 };
+// Remplaçant : tournée reçue d'un collègue. Ses étapes sont protégées (on peut quand même déverrouiller).
+const isRemp = t => !!(t && t.from && t.from !== myName());
+const unlocked = new Set();
+const ownNote = n => !!(n.own || (n.by && n.by === myName()));
+const lockedT = t => isRemp(t) && !unlocked.has(t.id);
+function paintRemp() {
+  const r = isRemp(cur), lk = lockedT(cur);
+  $('#vRemp').hidden = !r; if (r) { $('#vRempT').textContent = 'Tournée de ' + cur.from; $('#vUnlock').hidden = !lk }
+  $('#s-view').classList.toggle('locked', lk); $('#vKind').disabled = lk;
+}
+$('#vUnlock').onclick = async () => {
+  if (!(await confirmBox('Modifier la tournée de ' + cur.from + ' ?', 'Tu pourras changer ses étapes et supprimer ses consignes, sur ton téléphone seulement.', 'Modifier', 'y'))) return;
+  unlocked.add(cur.id); paintRemp(); renderMarks(); renderNotes();
+};
 function renderNotes() {
   if (!cur) return;
-  const N = cur.notes || [];
-  $('#notesCard').hidden = !isColl(cur.kind) && !N.length;
-  $('#nCount').textContent = N.length ? N.length + ' bac' + (N.length > 1 ? 's' : '') : '';
-  $('#vNotes').innerHTML = N.map((n, i) => `<div class="note" data-i="${i}"><span class="ndot" style="background:${nt(n.type).c}">${esc(nt(n.type).s)}</span><div><div class="nt">${esc(nt(n.type).l)}</div>${n.text ? `<div class="nx">${esc(n.text)}</div>` : ''}</div><button data-del="${i}" aria-label="Supprimer ce point">${ico('x')}</button></div>`).join('');
+  const N = cur.notes || [], coll = isColl(cur.kind), pts = flat(cur), lk = lockedT(cur);
+  const nb = N.filter(n => n.type === 'bac').length, nc = N.length - nb;
+  $('#nTitle').firstChild.textContent = coll ? 'Bacs et consignes ' : 'Consignes ';
+  $('#nCount').textContent = [nb ? nb + ' bac' + (nb > 1 ? 's' : '') : '', nc ? nc + ' consigne' + (nc > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
+  // dans l'ordre où on les rencontre sur le trajet
+  const order = N.map((n, i) => ({n, i, k: n.at != null ? n.at : (pts.length ? pts[nearestAll(pts, [n.lat, n.lng]).i][2] || 0 : 0)})).sort((a, b) => a.k - b.k);
+  $('#vNotes').innerHTML = order.map(({n, i}) => {
+    const mine = !lk || ownNote(n);
+    return `<div class="note" data-i="${i}"><span class="ndot" style="background:${nt(n.type).c}">${esc(nt(n.type).s)}</span><div><div class="nt">${esc(nt(n.type).l)}</div>${n.text ? `<div class="nx">${esc(n.text)}</div>` : ''}${n.by && isRemp(cur) ? `<small class="by">par ${esc(n.by)}</small>` : ''}</div>${mine ? `<button data-del="${i}" aria-label="Supprimer ce point">${ico('x')}</button>` : '<span></span>'}</div>`;
+  }).join('');
+  $('#vAddNote').lastChild.textContent = coll ? 'Ajouter un bac ou une consigne' : 'Ajouter une consigne';
 }
+// Ajouter : à l'endroit de la relecture si elle est lancée, sinon au centre de la carte (après confirmation)
+$('#vAddNote').onclick = async () => {
+  if (rp.marker) { const p = rpAt(rp.t); if (p) return addNote(p, cur) }
+  const c = map.getCenter();
+  const r = await modal(`<h3>Où placer la consigne ?</h3><p>Fais un <b>appui long sur la carte</b> à l'endroit voulu. Ou lance « Revoir le trajet », arrête-toi au bon endroit, puis appuie à nouveau ici.</p><div class="row"><button class="btn soft" data-act="cancel">D'accord</button><button class="btn soft" data-act="center">Au centre de la carte</button></div>`);
+  if (r === 'center') addNote([c.lat, c.lng], cur);
+};
 $('#vNotes').onclick = async e => {
   const del = e.target.closest('[data-del]');
   if (del) { if (await confirmBox('Supprimer ce point ?', nt(cur.notes[+del.dataset.del].type).l, 'Supprimer', 'g')) { cur.notes.splice(+del.dataset.del, 1); save(KEY, tours); drawNotes(cur.notes); renderNotes() } return }
-  const row = e.target.closest('.note'); if (row) { const n = cur.notes[+row.dataset.i]; map.setView([n.lat, n.lng], 18); document.querySelector('.sheet.on').classList.add('min'); placeFab() }
+  const row = e.target.closest('.note'); if (!row) return;
+  const i = +row.dataset.i, n = cur.notes[i]; map.setView([n.lat, n.lng], 18); document.querySelector('.sheet.on').classList.add('min'); placeFab();
+  if (!lockedT(cur) || ownNote(n)) editNote(i);
 };
 function renderSteps() {
   if (!cur || view !== 'view') return;
@@ -1924,7 +1994,7 @@ function cleanTour(t, n = 0) {
   if (!t || typeof t.name !== 'string' || !Array.isArray(t.segments)) return null;
   const o = {id: String(t.id || 't' + Date.now() + n), name: t.name.slice(0, 60), kind: normKind(t.kind), created: +t.created || Date.now(), distance: +t.distance || 0, activeMs: +t.activeMs || 0, pauseMs: +t.pauseMs || 0, streets: {},
     segments: t.segments.map(s => (Array.isArray(s) ? s : []).filter(p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p => [+p[0], +p[1], +p[2] || 0])),
-    notes: (Array.isArray(t.notes) ? t.notes : []).filter(n => n && isFinite(n.lat) && isFinite(n.lng)).map(n => ({lat: +n.lat, lng: +n.lng, type: NT[n.type] ? n.type : 'autre', text: String(n.text || '').slice(0, 140), t: +n.t || 0})),
+    notes: (Array.isArray(t.notes) ? t.notes : []).filter(n => n && isFinite(n.lat) && isFinite(n.lng)).map(n => ({lat: +n.lat, lng: +n.lng, type: NT[n.type] ? n.type : 'autre', text: String(n.text || '').slice(0, 140), t: +n.t || 0, ...(n.at != null && isFinite(n.at) ? {at: +n.at} : {}), ...(n.by ? {by: String(n.by).slice(0, 30)} : {})})),
     marks: (Array.isArray(t.marks) ? t.marks : []).filter(m => m && MK[m.type] && isFinite(m.t)).map(m => { const o = {type: m.type, t: +m.t}; if (isFinite(m.lat) && isFinite(m.lng)) { o.lat = +m.lat; o.lng = +m.lng } if (SITE[m.site]) o.site = m.site; if (+m.clock) o.clock = +m.clock; if (['OM', 'CS', 'COM', 'CCS'].includes(m.k2)) o.k2 = m.k2; return o })};
   if (t.from) o.from = String(t.from).slice(0, 30);
   return o;
@@ -1977,7 +2047,7 @@ async function teamScreen(quiet) {
   let list; try { list = (await sb('liste_tournees', {c: team.code})) || [] } catch (e) { return toast(sbErr(e)) }
   list.sort((a, b) => (+b.created || 0) - (+a.created || 0));
   const have = id => tours.some(t => t.id === id), missing = list.filter(x => !have(x.id));
-  const rows = list.map(x => `<div class="tm"><div><div class="t-name">${kindBadge(x.kind)}<span class="n">${esc(x.name || 'Sans nom')}</span></div><small>${esc(x.auteur || '?')} · ${esc(fmtDate(+x.created || Date.parse(x.cree_le)))}</small></div>${have(x.id) ? '<span class="ok">✓ Déjà là</span>' : `<button data-act="get-${esc(x.id)}">Récupérer</button>`}</div>`).join('');
+  const rows = list.map(x => `<div class="tm"><div><div class="t-name">${kindBadge(x.kind)}<span class="n">${esc(x.name || 'Sans nom')}</span></div><small>${esc(x.auteur || '?')} · ${esc(fmtDate(+x.created || Date.parse(x.cree_le)))}</small></div>${have(x.id) ? `<button class="soft" data-act="upd-${esc(x.id)}">Mettre à jour</button>` : `<button data-act="get-${esc(x.id)}">Récupérer</button>`}</div>`).join('');
   const r = await modal(`<h3>Tournées de l'équipe</h3><p>${list.length ? list.length + ' tournée' + (list.length > 1 ? 's' : '') + ' partagée' + (list.length > 1 ? 's' : '') + '. Récupère celles qu\'il te faut pour être guidé dessus.' : 'Personne n\'a encore partagé de tournée. Ouvre une de tes tournées et appuie sur « Partager avec l\'équipe ».'}</p>
     <div class="tmlist">${rows}</div>
     ${missing.length > 1 ? `<button class="btn y" data-act="all">Tout récupérer (${missing.length})</button>` : ''}
@@ -1986,6 +2056,7 @@ async function teamScreen(quiet) {
     if (v === 'edit') { if (await joinTeam()) teamScreen() }
     else if (v === 'quit' && await confirmBox('Quitter l\'équipe ?', 'Tes tournées restent sur ton téléphone. Tu pourras revenir avec le code.', 'Quitter', 'g')) { team = null; localStorage.removeItem(TEAM); toast('Tu as quitté l\'équipe') }
     return }
+  if (r && r.startsWith('upd-')) { await updateNotes(r.slice(4)); return teamScreen(true) }
   const ids = r === 'all' ? missing.map(x => x.id) : r && r.startsWith('get-') ? [r.slice(4)] : [];
   if (!ids.length) return;
   toast('Téléchargement…'); let added = 0;
@@ -1999,14 +2070,27 @@ async function teamScreen(quiet) {
   if (added) { save(KEY, tours); goHome(); toast(added > 1 ? added + ' tournées récupérées' : 'Tournée récupérée') }
   teamScreen(true);
 }
+// Ajoute les consignes que les collègues (remplaçants) ont mises sur une tournée qu'on a déjà
+async function updateNotes(id) {
+  const t = tours.find(x => x.id === id); if (!t) return;
+  toast('Recherche de nouvelles consignes…');
+  let row; try { row = await sb('lire_tournee', {c: team.code, tid: id}) } catch (e) { return toast(sbErr(e)) }
+  const o = cleanTour(row && row.data); if (!o) return toast('Tournée illisible');
+  t.notes = t.notes || [];
+  const same = (a, b) => Math.abs(a.lat - b.lat) < 1e-5 && Math.abs(a.lng - b.lng) < 1e-5 && a.type === b.type;
+  const add = o.notes.filter(n => !t.notes.some(m => same(m, n)));
+  if (!add.length) return toast('Pas de nouvelle consigne pour « ' + t.name + ' »');
+  t.notes.push(...add); save(KEY, tours);
+  toast(add.length + ' nouvelle' + (add.length > 1 ? 's consignes ajoutées' : ' consigne ajoutée') + ' à « ' + t.name + ' »');
+}
 $('#teamBtn').onclick = () => teamScreen();
-function paintShare() { $('#vShareT').textContent = cur && cur.shared ? 'Partagée ✓ (renvoyer)' : 'Partager avec l\'équipe' }
+function paintShare() { $('#vShareT').textContent = isRemp(cur) ? 'Envoyer mes consignes à l\'équipe' : cur && cur.shared ? 'Partagée ✓ (renvoyer)' : 'Partager avec l\'équipe' }
 $('#vShare').onclick = async () => {
   if (!team && !(await joinTeam())) return;
   const t = cur, data = cleanTour(t); if (!data) return;
   toast('Envoi à l\'équipe…');
   try { await sb('envoyer_tournee', {c: team.code, tid: t.id, qui: t.from || team.name, d: data}) } catch (e) { return toast(sbErr(e)) }
-  t.shared = true; save(KEY, tours); paintShare(); toast('Tournée partagée avec l\'équipe');
+  t.shared = true; save(KEY, tours); paintShare(); toast(isRemp(t) ? 'Consignes envoyées : ' + t.from + ' pourra les récupérer' : 'Tournée partagée avec l\'équipe');
 };
 
 /* ---------- itinéraire routier (OSRM, gratuit) ---------- */
@@ -2232,12 +2316,16 @@ function onGuideFix(p) {
     $('#gpDot').style.background = PH[s.to].c; $('#gpName').textContent = 'Tournée complète · ' + (s.to === 'trajet' ? 'trajet' : PH[s.to].l);
     if (s.site) showDumpBtn(s.site); else $('#gDump').hidden = true;
   }
-  const nx = g.notes.find(x => x.i >= g.idx - 2 && P.cum[x.i] - done < 70);
+  const nx = g.notes.find(x => x.i >= g.idx - 2 && P.cum[x.i] - done < (x.n.type === 'bac' ? 70 : 150));
   if (nx) {
     const T = nt(nx.n.type); $('#ncDot').style.background = T.c; $('#ncDot').textContent = T.s;
     $('#ncT').textContent = T.l + ' · ' + fmtD(Math.max(0, P.cum[nx.i] - done)); $('#ncX').textContent = nx.n.text || '';
     $('#noteCard').style.borderLeftColor = T.c; $('#noteCard').hidden = false;
-    if (!g.said.has('n' + nx.i)) { g.said.add('n' + nx.i); setTimeout(() => say(T.l + (nx.n.text ? '. ' + nx.n.text : '')), 2200) }
+    if (!g.said.has('n' + nx.i)) {
+      g.said.add('n' + nx.i); const big = nx.n.type !== 'bac';
+      if (big) try { navigator.vibrate && navigator.vibrate([120, 80, 120]) } catch (e) {}
+      setTimeout(() => say((big ? 'Consigne : ' : '') + T.l + (nx.n.text ? '. ' + nx.n.text : '')), 2200);
+    }
   } else $('#noteCard').hidden = true;
 
   if (left < 25 && g.idx >= P.pts.length - 5) {
@@ -2275,6 +2363,12 @@ $('#gHere').onclick = () => {
 };
 function stopGuide() { guide = null; clearInterval(simT); simT = null; stopWatch(); keepAwake(false); hideMe(); try { speechSynthesis.cancel() } catch (e) {} openTour(cur.id) }
 $('#gStop').onclick = async () => { if (await confirmBox('Arrêter le guidage ?', 'Tu reviendras à la fiche de la tournée.', 'Arrêter', 'g')) stopGuide() };
+$('#gNote').onclick = async () => {
+  const g = guide, p = myPos(); if (!g || !p) return toast('Position GPS pas encore trouvée');
+  const n = await addNote(p, cur); if (!n || !guide) return;
+  const k = nearestAll(g.P.pts, p, Math.max(0, g.idx - 30), g.idx + 30);
+  g.notes.push({n, i: k.i, d: k.d}); g.notes.sort((a, b) => a.i - b.i); g.said.add('n' + k.i);
+};
 $('#gMore').onclick = () => { $('#s-guide').classList.toggle('min'); setTimeout(placeFab, 300) };
 
 /* ---------- hors ligne ---------- */
