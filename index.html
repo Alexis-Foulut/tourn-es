@@ -98,6 +98,14 @@ body[data-view=home] #s-home{bottom:calc(env(safe-area-inset-bottom) + 72px);pad
 
 /* accueil */
 .hhead{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.mchip{margin-left:auto;flex:none;display:flex;align-items:center;gap:7px;border:0;border-radius:999px;min-height:40px;padding:0 12px 0 10px;background:var(--soft);color:var(--ink);font:800 13.5px Nunito,sans-serif;box-shadow:inset 0 0 0 1px var(--line)}
+.mchip i,.mrow i{width:12px;height:12px;border-radius:50%;flex:none}
+.mchip svg{width:16px;height:16px}
+.lblrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mlink{border:0;background:none;color:var(--y);font:800 13.5px Nunito,sans-serif;padding:0 2px 8px;display:flex;align-items:center;gap:4px}
+.mrow{justify-content:flex-start;text-align:left;gap:12px}
+.mrow small{display:block;font-weight:600;font-size:12.5px;color:var(--mute);margin-top:2px}
+.mrow.y small{color:rgba(255,255,255,.85)}
 .hico{width:64px;height:64px;flex:none;display:grid;place-items:center;color:var(--y)}
 .hico svg{width:40px;height:40px}
 .hsub{margin:0;color:var(--mute);font-weight:700;font-size:15px}
@@ -402,7 +410,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 <!-- Accueil -->
 <section class="sheet on" id="s-home">
   <button class="grab" aria-label="Réduire ou agrandir le panneau"></button>
-  <div class="hhead"><span class="hico"><img class="art" src="images/vide.webp" alt="" decoding="async"></span><div><h2>Mes tournées</h2><p class="hsub" id="homeSub"></p></div></div>
+  <div class="hhead"><span class="hico"><img class="art" src="images/vide.webp" alt="" decoding="async"></span><div><h2>Mes tournées</h2><p class="hsub" id="homeSub"></p></div><button class="mchip" id="mChip" aria-label="Changer de métier"><i id="mChipDot"></i><span id="mChipT">Ripeur</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
   <div class="summary" id="summary"></div>
   <button class="btn y" id="new"><svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M12 5v14M5 12h14"/></svg>Nouvelle tournée</button>
   <div class="list" id="list"></div>
@@ -430,7 +438,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   </div>
   <div id="recSetup">
     <div class="field"><label for="recName"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Nom de la tournée</label><input type="text" id="recName" placeholder="Ex. Mercredi La Pallice" maxlength="60" autocomplete="off" enterkeyhint="done"></div>
-    <div style="margin-top:14px"><span class="lbl" id="kLbl">Type de collecte</span>
+    <div style="margin-top:14px"><div class="lblrow"><span class="lbl" id="kLbl">Type de collecte</span><button class="mlink" id="mLink">Ripeur · changer</button></div>
       <div class="kgrid" id="kindSeg"><button data-k="OM" class="on"><span class="kt" style="color:#46c34f"><img class="art" src="images/poubelle-om.webp" alt="" decoding="async"><span class="kind OM">OM</span></span>Ordures ménagères</button><button data-k="CS"><span class="kt" style="color:#ffcf1a"><img class="art" src="images/poubelle-cs.webp" alt="" decoding="async"><span class="kind CS">CS</span></span>Sélectif</button><button data-k="COM"><span class="kt" style="color:#8fa397"><img class="art" src="images/collectif.webp" alt="" decoding="async"><span class="kind COM">Coll. OM</span></span>Collectif OM</button><button data-k="CCS"><span class="kt" style="color:#ffcf1a"><img class="art" src="images/collectif.webp" alt="" decoding="async"><span class="kind CCS">Coll. CS</span></span>Collectif CS</button></div>
     </div>
   </div>
@@ -778,14 +786,14 @@ const nt = k => NT[k] || NT.autre;
 // Métiers : chacun a ses types de tournée, ses lieux (vidage, recharge…) et ses mots.
 // Les clés OM / CS / COM / CCS du ripeur ne changent pas : les tournées déjà enregistrées restent lisibles.
 const METIERS = {
-  ripeur: {l: 'Ripeur – collecte des déchets', kinds: ['OM', 'CS', 'COM', 'CCS'], sites: ['OM', 'CS'], base: 'la boîte', at: 'à la boîte', dump: 'vidage', stop: 'bac', stopL: 'Bac / point de collecte', first: 'Au premier bac', last: 'Dernier bac', kl: 'Type de collecte'},
-  proprete: {l: 'Propreté urbaine (balayeuse, corbeilles)', kinds: ['BAL', 'COR', 'LAV'], sites: ['VID'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'corbeille', stopL: 'Corbeille / point à nettoyer', first: 'À la première corbeille', last: 'Dernière corbeille'},
-  encombrants: {l: 'Encombrants et déchets verts', kinds: ['ENC', 'DV'], sites: ['DEC'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'arrêt', stopL: 'Arrêt / dépôt à ramasser', first: 'Au premier arrêt', last: 'Dernier arrêt'},
-  salage: {l: 'Salage et déneigement', kinds: ['SAL', 'DEN'], sites: ['SEL'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'point', stopL: 'Point à traiter', first: 'Au premier point', last: 'Dernier point'},
-  portage: {l: 'Portage (journaux, repas à domicile)', kinds: ['JRN', 'REP'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'client', stopL: 'Client / livraison', first: 'Au premier client', last: 'Dernier client'},
-  scolaire: {l: 'Transport scolaire', kinds: ['SCO'], sites: [], base: 'le dépôt', at: 'au dépôt', dump: null, stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt', kl: 'Type de circuit'},
-  ronde: {l: 'Rondes de sécurité', kinds: ['RON'], sites: [], base: 'le point de départ', at: 'au point de départ', dump: null, stop: 'point', stopL: 'Point de contrôle', first: 'Au premier point', last: 'Dernier point'},
-  autre: {l: 'Autre tournée', kinds: ['TRN'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt'}
+  ripeur: {s: 'Ripeur', l: 'Ripeur – collecte des déchets', kinds: ['OM', 'CS', 'COM', 'CCS'], sites: ['OM', 'CS'], base: 'la boîte', at: 'à la boîte', dump: 'vidage', stop: 'bac', stopL: 'Bac / point de collecte', first: 'Au premier bac', last: 'Dernier bac', kl: 'Type de collecte'},
+  proprete: {s: 'Propreté', l: 'Propreté urbaine (balayeuse, corbeilles)', kinds: ['BAL', 'COR', 'LAV'], sites: ['VID'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'corbeille', stopL: 'Corbeille / point à nettoyer', first: 'À la première corbeille', last: 'Dernière corbeille'},
+  encombrants: {s: 'Encombrants', l: 'Encombrants et déchets verts', kinds: ['ENC', 'DV'], sites: ['DEC'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'arrêt', stopL: 'Arrêt / dépôt à ramasser', first: 'Au premier arrêt', last: 'Dernier arrêt'},
+  salage: {s: 'Salage', l: 'Salage et déneigement', kinds: ['SAL', 'DEN'], sites: ['SEL'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'point', stopL: 'Point à traiter', first: 'Au premier point', last: 'Dernier point'},
+  portage: {s: 'Portage', l: 'Portage (journaux, repas à domicile)', kinds: ['JRN', 'REP'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'client', stopL: 'Client / livraison', first: 'Au premier client', last: 'Dernier client'},
+  scolaire: {s: 'Scolaire', l: 'Transport scolaire', kinds: ['SCO'], sites: [], base: 'le dépôt', at: 'au dépôt', dump: null, stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt', kl: 'Type de circuit'},
+  ronde: {s: 'Rondes', l: 'Rondes de sécurité', kinds: ['RON'], sites: [], base: 'le point de départ', at: 'au point de départ', dump: null, stop: 'point', stopL: 'Point de contrôle', first: 'Au premier point', last: 'Dernier point'},
+  autre: {s: 'Autre', l: 'Autre tournée', kinds: ['TRN'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt'}
 };
 const DUMPW = {
   vidage: {n: 'vidage', N: 'Vidage', the: 'le vidage', done: 'Vidage fait', noted: 'Vidage noté', q: 'vides'},
@@ -1558,8 +1566,10 @@ $('#sitesBtn').onclick = async () => {
 
 /* ---------- métier ---------- */
 function setMetier(k) { if (!METIERS[k]) return; metier = k; save(METK, k); applyMetier() }
+$('#mChip').onclick = async () => { if (await chooseMetier(false)) goHome() };
+$('#mLink').onclick = async () => { if (await chooseMetier(false) && rec) paintRec() };
 async function chooseMetier(first) {
-  const r = await modal(`<h3>${first ? 'Quel est ton métier ?' : 'Mon métier'}</h3><p>L'appli adapte les types de tournée, les étapes (vidage, recharge…) et les mots. Tes tournées déjà enregistrées ne changent pas.</p><div class="choice">${Object.keys(METIERS).map(k => `<button class="btn ${k === metier ? 'y' : 'soft'}" data-act="m-${k}">${esc(METIERS[k].l)}</button>`).join('')}</div><button class="btn soft" data-act="cancel">${first ? 'Plus tard' : 'Annuler'}</button>`);
+  const r = await modal(`<h3>${first ? 'Quel est ton métier ?' : 'Mon métier'}</h3><p>L'appli adapte les types de tournée, les étapes (vidage, recharge…) et les mots. Tes tournées déjà enregistrées ne changent pas.</p><div class="choice">${Object.keys(METIERS).map(k => { const M = METIERS[k]; return `<button class="btn mrow ${k === metier ? 'y' : 'soft'}" data-act="m-${k}"><i style="background:${KINDS[M.kinds[0]].c}"></i><span>${esc(M.l)}<small>${esc(M.kinds.map(x => KINDS[x].short || KINDS[x].l).join(', '))}</small></span></button>` }).join('')}</div><button class="btn soft" data-act="cancel">${first ? 'Plus tard' : 'Annuler'}</button>`);
   if (r && r.startsWith('m-')) { setMetier(r.slice(2)); toast('Métier : ' + curM().l); return true }
   return false;
 }
@@ -1571,6 +1581,7 @@ function applyMetier() {
   $('#kindSeg').style.gridTemplateColumns = M.kinds.length === 3 ? '1fr 1fr 1fr' : '';
   $('#kLbl').textContent = M.kl || 'Type de tournée';
   $('#recHint').lastChild.textContent = 'Lance le chrono en quittant ' + M.base + ', puis suis les boutons. Garde l\'écran allumé pendant la tournée.';
+  $('#mChipT').textContent = M.s; $('#mChipDot').style.background = KINDS[M.kinds[0]].c; $('#mLink').textContent = M.s + ' · changer';
   $('#sitesBtn').hidden = !M.dump; $('#sitesBtn').lastChild.textContent = M.dump ? 'Lieux de ' + DUMPW[M.dump].n : '';
 }
 
