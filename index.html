@@ -25,7 +25,7 @@ document.documentElement.dataset.theme=d?'dark':'light';})();
    cartes gris anthracite très arrondies, bandes orange en biais, police ronde (Nunito).
    Couleurs métier : OM vert, CS jaune, tour 1 orange, tour 2 bleu, vidage violet.
    COULEURS : fond #15181c, carte #1f2328, orange #ff8a1f, vert #46c34f, rouge #e8484d */
-:root{--y:#ff8a1f;--y2:#f27200;--o:#ffb02e;--r:#e8484d;--ok:#46c34f;--b:#3d8bff;--gr:#8d9a94;--g:#15181c;
+:root{--y:#ff8a1f;--y2:#f27200;--y3:#ffa23d;--yr:255,138,31;--o:#ffb02e;--r:#e8484d;--ok:#46c34f;--b:#3d8bff;--gr:#8d9a94;--g:#15181c;
   --bg:#15181c;--card:#1f2328;--soft:#2a2f35;--soft2:#343a41;--glass:rgba(31,35,40,.96);--ink:#f3f5f7;--mute:#9aa4ae;--line:rgba(255,255,255,.08);
   --shadow:0 10px 30px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);--stripes:repeating-linear-gradient(115deg,var(--y) 0 8px,transparent 8px 15px)}
 :root[data-theme=light]{--bg:#eef1f4;--card:#ffffff;--soft:#f1f3f6;--soft2:#e4e8ec;--glass:rgba(255,255,255,.96);--ink:#1d2329;--mute:#66717c;--line:rgba(29,35,41,.10);--shadow:0 8px 24px rgba(29,35,41,.18),0 2px 6px rgba(29,35,41,.08)}
@@ -84,12 +84,12 @@ body[data-view=home] .tabs{display:grid}
 body[data-view=home] #s-home{bottom:calc(env(safe-area-inset-bottom) + 72px);padding-bottom:14px;border-radius:28px 28px 0 0}
 .tabs button{border:0;background:none;border-radius:16px;min-height:56px;display:grid;justify-items:center;align-content:center;gap:3px;font:800 12.5px Nunito,sans-serif;color:var(--mute)}
 .tabs button svg{width:24px;height:24px}
-.tabs button.on{background:linear-gradient(180deg,#ffa23d,var(--y2));color:#fff;box-shadow:0 6px 16px rgba(255,138,31,.35)}
+.tabs button.on{background:linear-gradient(180deg,var(--y3),var(--y2));color:#fff;box-shadow:0 6px 16px rgba(var(--yr),.35)}
 
 /* boutons */
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 20px;border-radius:18px;border:0;font-weight:800;font-size:16.5px;width:100%;transition:transform .12s;text-align:center}
 .btn:active{transform:scale(.98)}
-.btn.y{background:linear-gradient(180deg,#ffa23d,var(--y2));color:#fff;box-shadow:0 8px 20px rgba(255,138,31,.32),inset 0 1px 0 rgba(255,255,255,.3);font-size:17.5px}
+.btn.y{background:linear-gradient(180deg,var(--y3),var(--y2));color:#fff;box-shadow:0 8px 20px rgba(var(--yr),.32),inset 0 1px 0 rgba(255,255,255,.3);font-size:17.5px}
 .btn.g{background:var(--r);color:#fff}
 .btn.soft{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .btn.danger{background:transparent;color:var(--r);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--r) 40%,transparent)}
@@ -120,6 +120,9 @@ body[data-view=home] #s-home{bottom:calc(env(safe-area-inset-bottom) + 72px);pad
 .tour:active{background:var(--soft2)}
 .bin{width:44px;height:44px;display:grid;place-items:center;color:var(--kc,var(--y))}
 .bin svg{width:34px;height:34px}
+.hico .mico{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:rgba(var(--yr),.16);color:var(--y)}
+.hico .mico svg{width:36px;height:36px}
+.hidden-note{margin:4px 0 12px;padding:10px 12px;border-radius:14px;background:var(--soft);color:var(--mute);font-size:13.5px;text-align:center}
 .t-name{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .t-name span.n{overflow:hidden;text-overflow:ellipsis}
 .t-meta{color:var(--mute);font-size:13px;margin:3px 0 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
@@ -182,7 +185,7 @@ input::placeholder{color:var(--mute)}
 .side span.c{width:56px;height:56px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .side.stop span.c{color:var(--r)}
 .side[disabled]{visibility:hidden}
-.big{width:92px;height:92px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(180deg,#ffa23d,var(--y2));color:#fff;box-shadow:0 10px 28px rgba(255,138,31,.45),inset 0 2px 0 rgba(255,255,255,.3);transition:transform .12s}
+.big{width:92px;height:92px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(180deg,var(--y3),var(--y2));color:#fff;box-shadow:0 10px 28px rgba(var(--yr),.45),inset 0 2px 0 rgba(255,255,255,.3);transition:transform .12s}
 .big:active{transform:scale(.95)}
 .big.p{background:linear-gradient(180deg,#5ad063,#2fa43a);box-shadow:0 10px 26px rgba(70,195,79,.4)}
 .big svg{width:36px;height:36px;fill:currentColor;stroke:none}
@@ -232,7 +235,7 @@ input::placeholder{color:var(--mute)}
 .filters button i{width:10px;height:10px;border-radius:50%}
 .filters button.on{background:var(--y);color:#fff}
 .replay{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}
-.rp{width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(180deg,#ffa23d,var(--y2));color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(255,138,31,.35)}
+.rp{width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(180deg,var(--y3),var(--y2));color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(var(--yr),.35)}
 .rp svg{width:22px;height:22px;fill:currentColor;stroke:none}
 input[type=range]{width:100%;accent-color:var(--y);height:44px}
 .rpRow{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
@@ -325,7 +328,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb14a,var(--y));width:0;border-radius:4px;transition:width .5s}
 .me{width:48px;height:48px;display:grid;place-items:center;position:relative}
 .me>*{grid-area:1/1}
-.me .halo{width:46px;height:46px;border-radius:50%;background:rgba(255,138,31,.2);display:none}
+.me .halo{width:46px;height:46px;border-radius:50%;background:rgba(var(--yr),.2);display:none}
 .me .dot{width:18px;height:18px;border-radius:50%;background:var(--y);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .me svg{width:34px;height:34px;display:none;transition:transform .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .me.nav .halo,.me.nav svg{display:block}.me.nav .dot{display:none}
@@ -410,7 +413,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 <!-- Accueil -->
 <section class="sheet on" id="s-home">
   <button class="grab" aria-label="Réduire ou agrandir le panneau"></button>
-  <div class="hhead"><span class="hico"><img class="art" src="images/vide.webp" alt="" decoding="async"></span><div><h2>Mes tournées</h2><p class="hsub" id="homeSub"></p></div><button class="mchip" id="mChip" aria-label="Changer de métier"><i id="mChipDot"></i><span id="mChipT">Ripeur</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="hhead"><span class="hico" id="hIco"><img class="art" src="images/vide.webp" alt="" decoding="async"></span><div><h2>Mes tournées</h2><p class="hsub" id="homeSub"></p></div><button class="mchip" id="mChip" aria-label="Changer de métier"><i id="mChipDot"></i><span id="mChipT">Ripeur</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
   <div class="summary" id="summary"></div>
   <button class="btn y" id="new"><svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M12 5v14M5 12h14"/></svg>Nouvelle tournée</button>
   <div class="list" id="list"></div>
@@ -786,14 +789,14 @@ const nt = k => NT[k] || NT.autre;
 // Métiers : chacun a ses types de tournée, ses lieux (vidage, recharge…) et ses mots.
 // Les clés OM / CS / COM / CCS du ripeur ne changent pas : les tournées déjà enregistrées restent lisibles.
 const METIERS = {
-  ripeur: {s: 'Ripeur', l: 'Ripeur – collecte des déchets', kinds: ['OM', 'CS', 'COM', 'CCS'], sites: ['OM', 'CS'], base: 'la boîte', at: 'à la boîte', dump: 'vidage', stop: 'bac', stopL: 'Bac / point de collecte', first: 'Au premier bac', last: 'Dernier bac', kl: 'Type de collecte'},
-  proprete: {s: 'Propreté', l: 'Propreté urbaine (balayeuse, corbeilles)', kinds: ['BAL', 'COR', 'LAV'], sites: ['VID'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'corbeille', stopL: 'Corbeille / point à nettoyer', first: 'À la première corbeille', last: 'Dernière corbeille'},
-  encombrants: {s: 'Encombrants', l: 'Encombrants et déchets verts', kinds: ['ENC', 'DV'], sites: ['DEC'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'arrêt', stopL: 'Arrêt / dépôt à ramasser', first: 'Au premier arrêt', last: 'Dernier arrêt'},
-  salage: {s: 'Salage', l: 'Salage et déneigement', kinds: ['SAL', 'DEN'], sites: ['SEL'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'point', stopL: 'Point à traiter', first: 'Au premier point', last: 'Dernier point'},
-  portage: {s: 'Portage', l: 'Portage (journaux, repas à domicile)', kinds: ['JRN', 'REP'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'client', stopL: 'Client / livraison', first: 'Au premier client', last: 'Dernier client'},
-  scolaire: {s: 'Scolaire', l: 'Transport scolaire', kinds: ['SCO'], sites: [], base: 'le dépôt', at: 'au dépôt', dump: null, stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt', kl: 'Type de circuit'},
-  ronde: {s: 'Rondes', l: 'Rondes de sécurité', kinds: ['RON'], sites: [], base: 'le point de départ', at: 'au point de départ', dump: null, stop: 'point', stopL: 'Point de contrôle', first: 'Au premier point', last: 'Dernier point'},
-  autre: {s: 'Autre', l: 'Autre tournée', kinds: ['TRN'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt'}
+  ripeur: {acc: ['#ff8a1f', '#f27200', '#ffa23d'], s: 'Ripeur', l: 'Ripeur – collecte des déchets', kinds: ['OM', 'CS', 'COM', 'CCS'], sites: ['OM', 'CS'], base: 'la boîte', at: 'à la boîte', dump: 'vidage', stop: 'bac', stopL: 'Bac / point de collecte', first: 'Au premier bac', last: 'Dernier bac', kl: 'Type de collecte'},
+  proprete: {acc: ['#17b3c7', '#0b8fa3', '#4fd0e0'], ico: '<path d="M15 3l-3.5 8"/><path d="M7 11h9l2.5 10h-14z"/><path d="M9 15v6M12.5 15v6"/>', s: 'Propreté', l: 'Propreté urbaine (balayeuse, corbeilles)', kinds: ['BAL', 'COR', 'LAV'], sites: ['VID'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'corbeille', stopL: 'Corbeille / point à nettoyer', first: 'À la première corbeille', last: 'Dernière corbeille'},
+  encombrants: {acc: ['#d4843f', '#b0652a', '#e9a066'], ico: '<path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 12a2 2 0 014 0v2h10v-2a2 2 0 014 0v6H3z"/><path d="M6 18v2M18 18v2"/>', s: 'Encombrants', l: 'Encombrants et déchets verts', kinds: ['ENC', 'DV'], sites: ['DEC'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'arrêt', stopL: 'Arrêt / dépôt à ramasser', first: 'Au premier arrêt', last: 'Dernier arrêt'},
+  salage: {acc: ['#3d8bff', '#2a6fe0', '#6aa8ff'], ico: '<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>', s: 'Salage', l: 'Salage et déneigement', kinds: ['SAL', 'DEN'], sites: ['SEL'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'point', stopL: 'Point à traiter', first: 'Au premier point', last: 'Dernier point'},
+  portage: {acc: ['#ff6a4d', '#e04b30', '#ff8f76'], ico: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', s: 'Portage', l: 'Portage (journaux, repas à domicile)', kinds: ['JRN', 'REP'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'client', stopL: 'Client / livraison', first: 'Au premier client', last: 'Dernier client'},
+  scolaire: {acc: ['#f0a800', '#cf8c00', '#ffc533'], ico: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>', s: 'Scolaire', l: 'Transport scolaire', kinds: ['SCO'], sites: [], base: 'le dépôt', at: 'au dépôt', dump: null, stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt', kl: 'Type de circuit'},
+  ronde: {acc: ['#7c6cf0', '#5d4de0', '#9e92f6'], ico: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', s: 'Rondes', l: 'Rondes de sécurité', kinds: ['RON'], sites: [], base: 'le point de départ', at: 'au point de départ', dump: null, stop: 'point', stopL: 'Point de contrôle', first: 'Au premier point', last: 'Dernier point'},
+  autre: {acc: ['#2fb36a', '#1f9455', '#55cc88'], ico: '<path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>', s: 'Autre', l: 'Autre tournée', kinds: ['TRN'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt'}
 };
 const DUMPW = {
   vidage: {n: 'vidage', N: 'Vidage', the: 'le vidage', done: 'Vidage fait', noted: 'Vidage noté', q: 'vides'},
@@ -1126,7 +1129,7 @@ const ICO = {
 };
 const KCOL = Object.fromEntries(Object.keys(KINDS).map(k => [k, KINDS[k].c]));
 const KART = Object.fromEntries(Object.keys(KINDS).filter(k => KINDS[k].art).map(k => [k, KINDS[k].art]));
-const binArt = k => `<img class=\"art\" src=\"images/${KART[k] || 'camion'}.webp\" alt=\"\" decoding=\"async\">`;
+const binArt = k => KART[k] ? `<img class="art" src="images/${KART[k]}.webp" alt="" decoding="async">` : `<svg class="i" viewBox="0 0 24 24" style="color:${KINDS[normKind(k)].c}">${MET(k).ico || ''}</svg>`;
 const ico = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${ICO[n]}</svg>`;
 function paintTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
@@ -1514,18 +1517,21 @@ function goHome() {
   streetJob++; cur = null;
   $('#title').textContent = 'Mes tournées'; setBack(false);
   trackL.clearLayers(); arrowL.clearLayers(); noteL.clearLayers(); extraL.clearLayers(); drawSites();
-  $('#summary').innerHTML = tours.length ? '' : '<span class="pill">Enregistre une tournée une fois, laisse-toi guider ensuite.</span>';
-  $('#summary').hidden = tours.length > 0;
-  $('#homeSub').textContent = tours.length ? tours.length + ' tournée' + (tours.length > 1 ? 's' : '') + ' enregistrée' + (tours.length > 1 ? 's' : '') : 'Bienvenue';
+  const mine = tours.filter(t => KINDS[normKind(t.kind)].m === metier), hid = tours.length - mine.length, M = curM();
+  $('#summary').innerHTML = mine.length ? '' : '<span class="pill">Enregistre une tournée une fois, laisse-toi guider ensuite.</span>';
+  $('#summary').hidden = mine.length > 0;
+  $('#homeSub').textContent = mine.length ? mine.length + ' tournée' + (mine.length > 1 ? 's' : '') + ' · ' + M.s : M.s;
   const list = $('#list');
+  const note = hid ? `<div class="hidden-note">${hid} tournée${hid > 1 ? 's' : ''} d'un autre métier ${hid > 1 ? 'sont cachées' : 'est cachée'}. Change de métier en haut pour ${hid > 1 ? 'les' : 'la'} voir.</div>` : '';
   if (!tours.length && !DB.loaded) list.innerHTML = '';
-  else if (!tours.length) list.innerHTML = `<div class="empty"><img class="art" src="images/camion.webp" alt="" decoding="async"><b>Aucune tournée pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant ${esc(curM().base)}.</div>`;
-  else list.innerHTML = tours.slice().sort((a, b) => b.created - a.created).map(t => {
+  else if (!mine.length) list.innerHTML = `<div class="empty">${M.ico ? `<svg class="i" viewBox="0 0 24 24" style="width:54px;height:54px;color:var(--y)">${M.ico}</svg>` : '<img class="art" src="images/camion.webp" alt="" decoding="async">'}<b>Aucune tournée ${M.s === 'Autre' ? '' : '(' + esc(M.s.toLowerCase()) + ') '}pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant ${esc(curM().base)}.</div>`;
+  else list.innerHTML = mine.slice().sort((a, b) => b.created - a.created).map(t => {
     const n2 = nTours(t);
     return `<button class="tour" data-id="${esc(t.id)}" style="--kc:${KCOL[t.kind] || '#ff8a1f'}"><span class="bin">${binArt(t.kind)}</span><div><div class="t-name">${kindBadges(t)}<span class="n">${esc(t.name)}</span></div><div class="t-meta">${ico('cal')}${esc(fmtDate(t.created))}${t.from ? ' · de ' + esc(t.from) : ''}</div><div class="t-chips"><span>${ico('route')}${fmtD(t.distance)}</span><span>${ico('clock')}${fmtH(t.activeMs)}</span>${t.marks.length ? `<span>${ico('layers')}${n2} tour${n2 > 1 ? 's' : ''}</span>` : ''}${t.notes.length ? `<span>${ico('pin')}${t.notes.length}</span>` : ''}</div></div>${ico('chev', 'i chev')}</button>`;
   }).join('');
   show('home');
-  const all = tours.flatMap(t => flat(t).filter((_, i) => i % 25 === 0));
+  if (hid && mine.length) list.insertAdjacentHTML('beforeend', note); else if (hid) list.insertAdjacentHTML('afterbegin', note);
+  const all = mine.flatMap(t => flat(t).filter((_, i) => i % 25 === 0));
   if (all.length) fit(all); else map.setView([46.16, -1.15], 12);
 }
 $('#list').onclick = e => { const b = e.target.closest('.tour'); if (b) openTour(b.dataset.id) };
@@ -1581,6 +1587,9 @@ function applyMetier() {
   $('#kindSeg').style.gridTemplateColumns = M.kinds.length === 3 ? '1fr 1fr 1fr' : '';
   $('#kLbl').textContent = M.kl || 'Type de tournée';
   $('#recHint').lastChild.textContent = 'Lance le chrono en quittant ' + M.base + ', puis suis les boutons. Garde l\'écran allumé pendant la tournée.';
+  const R = document.documentElement.style, h = M.acc[0], n = parseInt(h.slice(1), 16);
+  R.setProperty('--y', h); R.setProperty('--y2', M.acc[1]); R.setProperty('--y3', M.acc[2]); R.setProperty('--yr', [n >> 16, n >> 8 & 255, n & 255].join(','));
+  $('#hIco').innerHTML = M.ico ? `<span class="mico"><svg class="i" viewBox="0 0 24 24">${M.ico}</svg></span>` : '<img class="art" src="images/vide.webp" alt="" decoding="async">';
   $('#mChipT').textContent = M.s; $('#mChipDot').style.background = KINDS[M.kinds[0]].c; $('#mLink').textContent = M.s + ' · changer';
   $('#sitesBtn').hidden = !M.dump; $('#sitesBtn').lastChild.textContent = M.dump ? 'Lieux de ' + DUMPW[M.dump].n : '';
 }

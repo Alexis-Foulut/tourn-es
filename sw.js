@@ -4,7 +4,7 @@
    - Les morceaux de carte (OpenFreeMap) déjà affichés sont gardés pour les revoir sans réseau.
      Un morceau du zoom 14 couvre environ 2 km : au-delà, la carte zoome dans ce morceau, donc pas de flou.
    - Les services en ligne (équipe, rues, itinéraires) ne passent pas par ici. */
-const APP = 'app-v6', LIBS = 'libs-v2', TILES = 'tuiles-v2';
+const APP = 'app-v7', LIBS = 'libs-v2', TILES = 'tuiles-v2';
 const MAX_TILES = 3000, TILE_DAYS = 30;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'images/camion.webp', 'images/vide.webp', 'images/poubelle-om.webp', 'images/poubelle-cs.webp', 'images/collectif.webp', 'images/vidage.webp', 'images/equipe.webp'];
 const LIB_URLS = [
