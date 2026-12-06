@@ -430,7 +430,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
   </div>
   <div id="recSetup">
     <div class="field"><label for="recName"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Nom de la tournée</label><input type="text" id="recName" placeholder="Ex. Mercredi La Pallice" maxlength="60" autocomplete="off" enterkeyhint="done"></div>
-    <div style="margin-top:14px"><span class="lbl">Type de collecte</span>
+    <div style="margin-top:14px"><span class="lbl" id="kLbl">Type de collecte</span>
       <div class="kgrid" id="kindSeg"><button data-k="OM" class="on"><span class="kt" style="color:#46c34f"><img class="art" src="images/poubelle-om.webp" alt="" decoding="async"><span class="kind OM">OM</span></span>Ordures ménagères</button><button data-k="CS"><span class="kt" style="color:#ffcf1a"><img class="art" src="images/poubelle-cs.webp" alt="" decoding="async"><span class="kind CS">CS</span></span>Sélectif</button><button data-k="COM"><span class="kt" style="color:#8fa397"><img class="art" src="images/collectif.webp" alt="" decoding="async"><span class="kind COM">Coll. OM</span></span>Collectif OM</button><button data-k="CCS"><span class="kt" style="color:#ffcf1a"><img class="art" src="images/collectif.webp" alt="" decoding="async"><span class="kind CCS">Coll. CS</span></span>Collectif CS</button></div>
     </div>
   </div>
@@ -447,7 +447,7 @@ details[open].card summary::after{transform:rotate(-135deg);margin-bottom:-4px}
     <div class="opts" id="stOpts"></div>
     <button class="link undo" id="stUndo" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>Annuler la dernière étape</button>
   </div>
-  <p class="hint"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Lance le chrono en quittant la boîte, puis suis les boutons. Garde l'écran allumé pendant la tournée.</p>
+  <p class="hint" id="recHint"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Lance le chrono en quittant la boîte, puis suis les boutons. Garde l'écran allumé pendant la tournée.</p>
 </section>
 
 <!-- Fiche -->
@@ -775,18 +775,72 @@ const NT = {
 };
 const nt = k => NT[k] || NT.autre;
 // Types de tournée : OM, CS, et les collectifs (on va un peu partout : on marque les bacs)
-const KINDS = {OM: {tag: 'OM', l: 'Ordures ménagères'}, CS: {tag: 'CS', l: 'Sélectif (bacs jaunes)'}, COM: {tag: 'Coll. OM', l: 'Collectif OM'}, CCS: {tag: 'Coll. CS', l: 'Collectif CS'}};
-function normKind(k) { return ['OM', 'CS', 'COM', 'CCS'].includes(k) ? k : 'OM' }
-const siteOf = k => k === 'CS' || k === 'CCS' ? 'CS' : 'OM';     // lieu de vidage
-const isColl = k => k === 'COM' || k === 'CCS';
+// Métiers : chacun a ses types de tournée, ses lieux (vidage, recharge…) et ses mots.
+// Les clés OM / CS / COM / CCS du ripeur ne changent pas : les tournées déjà enregistrées restent lisibles.
+const METIERS = {
+  ripeur: {l: 'Ripeur – collecte des déchets', kinds: ['OM', 'CS', 'COM', 'CCS'], sites: ['OM', 'CS'], base: 'la boîte', at: 'à la boîte', dump: 'vidage', stop: 'bac', stopL: 'Bac / point de collecte', first: 'Au premier bac', last: 'Dernier bac', kl: 'Type de collecte'},
+  proprete: {l: 'Propreté urbaine (balayeuse, corbeilles)', kinds: ['BAL', 'COR', 'LAV'], sites: ['VID'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'corbeille', stopL: 'Corbeille / point à nettoyer', first: 'À la première corbeille', last: 'Dernière corbeille'},
+  encombrants: {l: 'Encombrants et déchets verts', kinds: ['ENC', 'DV'], sites: ['DEC'], base: 'le dépôt', at: 'au dépôt', dump: 'vidage', stop: 'arrêt', stopL: 'Arrêt / dépôt à ramasser', first: 'Au premier arrêt', last: 'Dernier arrêt'},
+  salage: {l: 'Salage et déneigement', kinds: ['SAL', 'DEN'], sites: ['SEL'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'point', stopL: 'Point à traiter', first: 'Au premier point', last: 'Dernier point'},
+  portage: {l: 'Portage (journaux, repas à domicile)', kinds: ['JRN', 'REP'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'client', stopL: 'Client / livraison', first: 'Au premier client', last: 'Dernier client'},
+  scolaire: {l: 'Transport scolaire', kinds: ['SCO'], sites: [], base: 'le dépôt', at: 'au dépôt', dump: null, stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt', kl: 'Type de circuit'},
+  ronde: {l: 'Rondes de sécurité', kinds: ['RON'], sites: [], base: 'le point de départ', at: 'au point de départ', dump: null, stop: 'point', stopL: 'Point de contrôle', first: 'Au premier point', last: 'Dernier point'},
+  autre: {l: 'Autre tournée', kinds: ['TRN'], sites: ['DEP'], base: 'le dépôt', at: 'au dépôt', dump: 'recharge', stop: 'arrêt', stopL: 'Arrêt', first: 'Au premier arrêt', last: 'Dernier arrêt'}
+};
+const DUMPW = {
+  vidage: {n: 'vidage', N: 'Vidage', the: 'le vidage', done: 'Vidage fait', noted: 'Vidage noté', q: 'vides'},
+  recharge: {n: 'recharge', N: 'Recharge', the: 'la recharge', done: 'Recharge faite', noted: 'Recharge notée', q: 'recharges'}
+};
+// coll = tournée avec beaucoup d'arrêts : bouton « + Bac / + Arrêt » en un seul appui pendant l'enregistrement
+const KINDS = {
+  OM: {tag: 'OM', l: 'Ordures ménagères', c: '#46c34f', art: 'poubelle-om', site: 'OM', m: 'ripeur'},
+  CS: {tag: 'CS', l: 'Sélectif (bacs jaunes)', short: 'Sélectif', c: '#ffcf1a', art: 'poubelle-cs', site: 'CS', m: 'ripeur'},
+  COM: {tag: 'Coll. OM', l: 'Collectif OM', c: '#8fa397', art: 'collectif', site: 'OM', coll: 1, m: 'ripeur'},
+  CCS: {tag: 'Coll. CS', l: 'Collectif CS', c: '#ffcf1a', art: 'collectif', site: 'CS', coll: 1, m: 'ripeur'},
+  BAL: {tag: 'Balayage', l: 'Balayage (balayeuse)', short: 'Balayage', c: '#38b2c8', site: 'VID', m: 'proprete'},
+  COR: {tag: 'Corbeilles', l: 'Corbeilles de rue', c: '#8fa397', site: 'VID', coll: 1, m: 'proprete'},
+  LAV: {tag: 'Lavage', l: 'Lavage (voirie, bacs)', short: 'Lavage', c: '#2f7bff', site: 'VID', m: 'proprete'},
+  ENC: {tag: 'Encombrants', l: 'Encombrants', c: '#c08550', site: 'DEC', coll: 1, m: 'encombrants'},
+  DV: {tag: 'Verts', l: 'Déchets verts', c: '#5fae3a', site: 'DEC', coll: 1, m: 'encombrants'},
+  SAL: {tag: 'Salage', l: 'Salage des routes', short: 'Salage', c: '#c9d3dc', site: 'SEL', m: 'salage'},
+  DEN: {tag: 'Neige', l: 'Déneigement', c: '#8cbcff', site: 'SEL', m: 'salage'},
+  JRN: {tag: 'Journaux', l: 'Portage de journaux', short: 'Journaux', c: '#d4a72c', site: 'DEP', coll: 1, m: 'portage'},
+  REP: {tag: 'Repas', l: 'Repas à domicile', c: '#ff7a59', site: 'DEP', coll: 1, m: 'portage'},
+  SCO: {tag: 'Scolaire', l: 'Circuit scolaire', c: '#ffb81c', site: null, coll: 1, m: 'scolaire'},
+  RON: {tag: 'Ronde', l: 'Ronde de surveillance', c: '#7c6cf0', site: null, coll: 1, m: 'ronde'},
+  TRN: {tag: 'Tournée', l: 'Tournée', c: '#ff8a1f', site: 'DEP', coll: 1, m: 'autre'}
+};
+function normKind(k) { return KINDS[k] ? k : 'OM' }
+const MET = k => METIERS[KINDS[normKind(k)].m];
+// Mots du métier d'une tournée (d'après son type) : base = « la boîte » / « le dépôt », d = mots du vidage ou de la recharge (null = pas d'étape)
+const MW = k => { const m = MET(k), b = m.base.replace(/^(la |le |l')/, ''); return {m, base: m.base, at: m.at, Base: b[0].toUpperCase() + b.slice(1), d: m.dump ? DUMPW[m.dump] : null, stop: m.stop, Stop: m.stop[0].toUpperCase() + m.stop.slice(1)} };
+const siteOf = k => KINDS[normKind(k)].site;     // lieu de vidage / recharge (null : aucun)
+const isColl = k => !!KINDS[normKind(k)].coll;
 // Tournée mixte : le 2e tour peut être de l'autre type (ex. tour 1 en OM, tour 2 en sélectif)
-const otherKind = k => ({OM: 'CS', CS: 'OM', COM: 'CCS', CCS: 'COM'})[k] || 'CS';
+const otherKind = k => { k = normKind(k); const ks = MET(k).kinds, c = !!KINDS[k].coll; return ks.find(x => x !== k && !!KINDS[x].coll === c) || ks.find(x => x !== k) || k };
 const kind2Of = t => { const s = (t.marks || []).find(m => m.type === 'start2' && KINDS[m.k2]); return s ? s.k2 : t.kind };
 // Lieu de vidage déduit du type : plus besoin de le demander (vidage final = type du dernier tour)
 const dumpSite = (t, type) => siteOf(type === 'dumpEnd' ? kind2Of(t) : t.kind);
 const kindBadges = t => kindBadge(t.kind) + (kind2Of(t) !== t.kind ? ' ' + kindBadge(kind2Of(t)) : '');
-const kindBadge = (k, extra = '') => `<span class="kind ${k}"${extra}>${KINDS[normKind(k)].tag}</span>`;
-const SITE = {OM: {l: 'Incinérateur', full: 'Incinérateur (OM)', say: 'l\'incinérateur'}, CS: {l: 'Altriane', full: 'Altriane (CS)', say: 'Altriane'}};
+const kindBadge = (k, extra = '') => `<span class="kind ${normKind(k)}"${extra}>${KINDS[normKind(k)].tag}</span>`;
+const SITE = {
+  OM: {tag: 'OM', l: 'Incinérateur', full: 'Incinérateur (OM)', say: 'l\'incinérateur'},
+  CS: {tag: 'CS', l: 'Altriane', full: 'Altriane (CS)', say: 'Altriane'},
+  VID: {tag: 'V', l: 'Point de vidage', full: 'Point de vidage', say: 'le point de vidage', c: '#38b2c8'},
+  DEC: {tag: 'D', l: 'Déchetterie', full: 'Déchetterie', say: 'la déchetterie', c: '#c08550'},
+  SEL: {tag: 'S', l: 'Dépôt de sel', full: 'Dépôt de sel', say: 'le dépôt de sel', c: '#c9d3dc'},
+  DEP: {tag: 'D', l: 'Dépôt', full: 'Dépôt (recharge)', say: 'le dépôt', c: '#ff8a1f'}
+};
+// Couleurs des pastilles des nouveaux types et lieux (celles du ripeur sont dans le CSS)
+(() => {
+  const txt = c => { const n = parseInt(c.slice(1), 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .62 ? '#1b1f23' : '#fff' };
+  const css = Object.keys(KINDS).filter(k => KINDS[k].m !== 'ripeur').map(k => [k, KINDS[k].c]).concat(Object.keys(SITE).filter(k => SITE[k].c).map(k => [k, SITE[k].c]));
+  const st = document.createElement('style'); st.textContent = css.map(([k, c]) => `.kind.${k}{background:${c};color:${txt(c)}}`).join(''); document.head.appendChild(st);
+})();
+// Métier choisi sur ce téléphone (ripeur par défaut)
+const METK = 'tournees_metier';
+let metier = METIERS[load(METK, '')] ? load(METK, '') : 'ripeur';
+const curM = () => METIERS[metier];
 const MK = {
   start1: {l: 'Début de la tournée', s: 'D', c: '#ff7a1a'},
   end1: {l: 'Fin du 1er tour', s: '1', c: '#7a5cff'},
@@ -795,6 +849,8 @@ const MK = {
   end: {l: 'Fin de la tournée', s: 'F', c: '#7a5cff'},
   dumpEnd: {l: 'Vidage fait', s: 'V', c: '#22313b'}
 };
+// Libellé d'une étape selon le métier de la tournée (vidage / recharge)
+const mkL = (type, k) => { const D = MW(k).d || DUMPW.vidage; return type === 'dumpMid' ? D.N + ' (milieu)' : type === 'dumpEnd' ? D.done : MK[type].l };
 const MK_ORDER = ['start1', 'end1', 'dumpMid', 'start2', 'end', 'dumpEnd'];
 const PH = {trajet: {l: 'Trajets', c: '#8d9a94'}, tour1: {l: 'Tour 1', c: '#ff7a1a'}, tour2: {l: 'Tour 2', c: '#2f7bff'}};
 // Les trajets se distinguent : boîte → tournée, vers le vidage (violet), retour (vers la tournée ou la boîte)
@@ -1060,8 +1116,8 @@ const ICO = {
   bin: '<path d="M4 6h16M9 6V4h6v2M6 6l1.2 14a1.5 1.5 0 001.5 1.4h6.6a1.5 1.5 0 001.5-1.4L18 6"/><path d="M10 10.5v6M14 10.5v6"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
 };
-const KCOL = {OM: '#46c34f', CS: '#ffcf1a', COM: '#8fa397', CCS: '#ffcf1a'};
-const KART = {OM: 'poubelle-om', CS: 'poubelle-cs', COM: 'collectif', CCS: 'collectif'};
+const KCOL = Object.fromEntries(Object.keys(KINDS).map(k => [k, KINDS[k].c]));
+const KART = Object.fromEntries(Object.keys(KINDS).filter(k => KINDS[k].art).map(k => [k, KINDS[k].art]));
 const binArt = k => `<img class=\"art\" src=\"images/${KART[k] || 'camion'}.webp\" alt=\"\" decoding=\"async\">`;
 const ico = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${ICO[n]}</svg>`;
 function paintTheme() {
@@ -1148,7 +1204,7 @@ function drawRunLine(run, layer) {
   L.polyline(ll, {color: '#ffffff', weight: 8, opacity: .9, offset: OFF}).addTo(layer);
   L.polyline(ll, {color: PH[run.k].c, weight: 5, offset: OFF}).addTo(layer);
 }
-function drawMarks(t, layer) { for (const m of sortedMarks(t)) if (MK[m.type] && isFinite(m.lat)) L.marker([m.lat, m.lng], {icon: markIcon(m)}).bindPopup(`<b>${esc(MK[m.type].l)}</b>${m.site ? '<br>' + esc(SITE[m.site].full) : ''}`).addTo(layer) }
+function drawMarks(t, layer) { for (const m of sortedMarks(t)) if (MK[m.type] && isFinite(m.lat)) L.marker([m.lat, m.lng], {icon: markIcon(m)}).bindPopup(`<b>${esc(mkL(m.type, t.kind))}</b>${SITE[m.site] ? '<br>' + esc(SITE[m.site].full) : ''}`).addTo(layer) }
 const viewMode = 'tours'; // vue unique et simple : la tournée, une couleur par étape
 const GRAD = ['#ffcf1a', '#ff7a1a', '#e5484d', '#9b3fd1', '#4b3bd6'];
 function gradColor(f) {
@@ -1353,7 +1409,7 @@ async function addNote(pos, target, after, quick) {
   n.own = true; // ajoutée sur ce téléphone (pas envoyée : cleanTour ne la garde pas)
   target.notes.push(n);
   if (after) after(); else { save(KEY, tours); drawNotes(target.notes); renderNotes() }
-  if (quick) { toast('Bac n° ' + target.notes.length + ' ajouté'); say('Bac'); try { navigator.vibrate && navigator.vibrate(40) } catch (e) {} }
+  if (quick) { const w = MW(target.kind); toast(w.Stop + ' n° ' + target.notes.length); say(w.Stop); try { navigator.vibrate && navigator.vibrate(40) } catch (e) {} }
   else toast(nt(f.type).l + ' ajouté');
   return n;
 }
@@ -1455,7 +1511,7 @@ function goHome() {
   $('#homeSub').textContent = tours.length ? tours.length + ' tournée' + (tours.length > 1 ? 's' : '') + ' enregistrée' + (tours.length > 1 ? 's' : '') : 'Bienvenue';
   const list = $('#list');
   if (!tours.length && !DB.loaded) list.innerHTML = '';
-  else if (!tours.length) list.innerHTML = `<div class="empty"><img class="art" src="images/camion.webp" alt="" decoding="async"><b>Aucune tournée pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant la boîte.</div>`;
+  else if (!tours.length) list.innerHTML = `<div class="empty"><img class="art" src="images/camion.webp" alt="" decoding="async"><b>Aucune tournée pour l'instant</b>Appuie sur « Nouvelle tournée » en quittant ${esc(curM().base)}.</div>`;
   else list.innerHTML = tours.slice().sort((a, b) => b.created - a.created).map(t => {
     const n2 = nTours(t);
     return `<button class="tour" data-id="${esc(t.id)}" style="--kc:${KCOL[t.kind] || '#ff8a1f'}"><span class="bin">${binArt(t.kind)}</span><div><div class="t-name">${kindBadges(t)}<span class="n">${esc(t.name)}</span></div><div class="t-meta">${ico('cal')}${esc(fmtDate(t.created))}${t.from ? ' · de ' + esc(t.from) : ''}</div><div class="t-chips"><span>${ico('route')}${fmtD(t.distance)}</span><span>${ico('clock')}${fmtH(t.activeMs)}</span>${t.marks.length ? `<span>${ico('layers')}${n2} tour${n2 > 1 ? 's' : ''}</span>` : ''}${t.notes.length ? `<span>${ico('pin')}${t.notes.length}</span>` : ''}</div></div>${ico('chev', 'i chev')}</button>`;
@@ -1479,7 +1535,8 @@ async function settings() {
   const r = await modal(`<h3>Paramètres</h3><div style="margin:12px 0 4px">
     ${row('theme', `<svg class="i" viewBox="0 0 24 24">${dark ? ICO.moon : ICO.sun}</svg>`, 'Thème', dark ? 'Nuit' : 'Jour')}
     ${row('voice', '<svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>', 'Voix du guidage', voice ? 'Activée' : 'Coupée')}
-    ${row('sites', '<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>', 'Lieux de vidage')}
+    ${row('metier', '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/></svg>', 'Mon métier', esc(curM().l.replace(/ \(.*\)/, '').replace(/ – .*/, '')))}
+    ${curM().dump ? row('sites', '<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>', 'Lieux de ' + DUMPW[curM().dump].n) : ''}
     ${row('team', '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>', 'Équipe', team ? team.name : 'Pas encore')}
     ${row('save', '<svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>', 'Sauvegarder mes tournées')}
     ${row('import', '<svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></svg>', 'Importer un fichier')}
@@ -1487,22 +1544,43 @@ async function settings() {
   if (r === 'theme') { $('#themeBtn').click(); settings() }
   else if (r === 'voice') { voice = !voice; save(SND, voice); paintSnd(); settings() }
   else if (r === 'sites') $('#sitesBtn').click();
+  else if (r === 'metier') { if (await chooseMetier(false)) goHome() }
   else if (r === 'team') teamScreen();
   else if (r === 'save') $('#exportAll').click();
   else if (r === 'import') $('#importBtn').click();
 }
 $('#sitesBtn').onclick = async () => {
-  const rows = Object.keys(SITE).map(k => `<div class="mk"><span class="kind ${k}" style="justify-self:center">${k}</span><div class="ml">${esc(SITE[k].full)}<small>${sites[k] ? 'Repéré (' + sites[k].n + ' passage' + (sites[k].n > 1 ? 's' : '') + ')' : 'Pas encore repéré : appuie sur « Vidage » quand tu y es'}</small></div>${sites[k] ? `<button data-act="del-${k}" aria-label="Oublier ce lieu">${ico('x')}</button>` : '<span></span>'}</div>`).join('');
-  const r = await modal(`<h3>Lieux de vidage</h3><p>L'appli les apprend toute seule. En arrivant dans la zone (150 m), elle te demande si tu vides.</p><div class="marks">${rows}</div><div class="row"><button class="btn soft" data-act="cancel">Fermer</button></div>`);
-  if (r && r.startsWith('del-')) { const k = r.slice(4); if (await confirmBox('Oublier ce lieu ?', SITE[k].full + ' sera de nouveau appris au prochain vidage.', 'Oublier', 'g')) { delete sites[k]; save(SITES, sites); drawSites() } }
+  const D = curM().dump ? DUMPW[curM().dump] : DUMPW.vidage, keys = Object.keys(SITE).filter(k => curM().sites.includes(k) || sites[k]);
+  const rows = keys.map(k => `<div class="mk"><span class="kind ${k}" style="justify-self:center">${esc(SITE[k].tag)}</span><div class="ml">${esc(SITE[k].full)}<small>${sites[k] ? 'Repéré (' + sites[k].n + ' passage' + (sites[k].n > 1 ? 's' : '') + ')' : 'Pas encore repéré : appuie sur « ' + D.done + ' » quand tu y es'}</small></div>${sites[k] ? `<button data-act="del-${k}" aria-label="Oublier ce lieu">${ico('x')}</button>` : '<span></span>'}</div>`).join('');
+  const r = await modal(`<h3>Lieux de ${esc(D.n)}</h3><p>${keys.length ? 'L\'appli les apprend toute seule. En arrivant dans la zone (150 m), elle te demande si tu ' + D.q + '.' : 'Ton métier n\'a pas de lieu de vidage ou de recharge.'}</p><div class="marks">${rows}</div><div class="row"><button class="btn soft" data-act="cancel">Fermer</button></div>`);
+  if (r && r.startsWith('del-')) { const k = r.slice(4); if (await confirmBox('Oublier ce lieu ?', SITE[k].full + ' sera de nouveau appris au prochain passage.', 'Oublier', 'g')) { delete sites[k]; save(SITES, sites); drawSites() } }
 };
+
+/* ---------- métier ---------- */
+function setMetier(k) { if (!METIERS[k]) return; metier = k; save(METK, k); applyMetier() }
+async function chooseMetier(first) {
+  const r = await modal(`<h3>${first ? 'Quel est ton métier ?' : 'Mon métier'}</h3><p>L'appli adapte les types de tournée, les étapes (vidage, recharge…) et les mots. Tes tournées déjà enregistrées ne changent pas.</p><div class="choice">${Object.keys(METIERS).map(k => `<button class="btn ${k === metier ? 'y' : 'soft'}" data-act="m-${k}">${esc(METIERS[k].l)}</button>`).join('')}</div><button class="btn soft" data-act="cancel">${first ? 'Plus tard' : 'Annuler'}</button>`);
+  if (r && r.startsWith('m-')) { setMetier(r.slice(2)); toast('Métier : ' + curM().l); return true }
+  return false;
+}
+// Écran « nouvelle tournée » et accueil selon le métier choisi
+function applyMetier() {
+  const M = curM(); NT.bac.l = M.stopL;
+  if (!M.kinds.includes(setupKind)) setupKind = M.kinds[0];
+  $('#kindSeg').innerHTML = M.kinds.map(k => { const K = KINDS[k]; return `<button data-k="${k}" class="${k === setupKind ? 'on' : ''}"><span class="kt" style="color:${K.c}">${K.art ? binArt(k) : ''}<span class="kind ${k}">${esc(K.tag)}</span></span>${esc(K.short || K.l)}</button>` }).join('');
+  $('#kindSeg').style.gridTemplateColumns = M.kinds.length === 3 ? '1fr 1fr 1fr' : '';
+  $('#kLbl').textContent = M.kl || 'Type de tournée';
+  $('#recHint').lastChild.textContent = 'Lance le chrono en quittant ' + M.base + ', puis suis les boutons. Garde l\'écran allumé pendant la tournée.';
+  $('#sitesBtn').hidden = !M.dump; $('#sitesBtn').lastChild.textContent = M.dump ? 'Lieux de ' + DUMPW[M.dump].n : '';
+}
 
 /* ---------- enregistrement ---------- */
 let recTimer = null, livePoly = null, liveHalo = null, setupKind = 'OM';
 const activeNow = () => rec ? rec.activeMs + (rec.running ? Date.now() - rec.startedAt : 0) : 0;
 function persistRec() { if (rec) save(CUR, rec) }
 $('#kindSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; setupKind = b.dataset.k; $('#kindSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (rec) paintRec() };
-$('#new').onclick = () => {
+$('#new').onclick = async () => {
+  if (!load(METK, '')) { if (tours.length) setMetier('ripeur'); else if (!(await chooseMetier(true))) setMetier(metier) } // demandé une seule fois
   rec = {id: 't' + Date.now(), name: '', kind: setupKind, created: Date.now(), segments: [], notes: [], marks: [], running: false, activeMs: 0, startedAt: 0, pauseMs: 0, pauseStart: 0, distance: 0};
   $('#recName').value = ''; openRec();
 };
@@ -1538,40 +1616,42 @@ function tickRec() {
   $('#stSince').textContent = rec.segments.length ? 'depuis ' + fmtH(activeNow() - (last ? last.t : 0)) : '';
 }
 function nextSteps() {
-  const has = k => rec.marks.some(m => m.type === k);
-  // Déroulé : boîte → [Début de la tournée] → (facultatif : [Fin du 1er tour] → [Vidage fait] → [Début du 2e tour])
-  //           → [Fin de la tournée] → vers le vidage → [Vidage fait] → retour → [Arrivé à la boîte]
+  const has = k => rec.marks.some(m => m.type === k), dump = !!MW(rec.kind).d;
+  // Déroulé : départ → [Début de la tournée] → (facultatif : [Fin du 1er tour] → [Vidage fait] → [Début du 2e tour])
+  //           → [Fin de la tournée] → vers le vidage → [Vidage fait] → retour → [Arrivé]
+  // Métier sans vidage ni recharge (scolaire, rondes) : on saute les étapes de vidage.
   if (!has('start1') && !has('end')) return ['start1'];
   if (!has('end')) {
-    if (has('end1') && !has('dumpMid')) return ['dumpMid'];
-    if (has('dumpMid') && !has('start2')) return ['start2', 'start2x'];
+    if (dump && has('end1') && !has('dumpMid')) return ['dumpMid'];
+    if ((has('dumpMid') || (!dump && has('end1'))) && !has('start2')) return otherKind(rec.kind) !== rec.kind ? ['start2', 'start2x'] : ['start2'];
     if (has('start2')) return ['end'];
     return ['end', 'end1'];
   }
-  if (!has('dumpEnd')) return ['dumpEnd'];
+  if (dump && !has('dumpEnd')) return ['dumpEnd'];
   return ['back'];
 }
 function stageNow() {
-  const has = k => rec.marks.some(m => m.type === k), S = SITE[dumpSite(rec, has('end') ? 'dumpEnd' : 'dumpMid')].l, k2 = kind2Of(rec);
-  if (has('dumpEnd')) return {l: 'Retour à la boîte', c: TRJ.retour.c};
-  if (has('end')) return {l: 'En route vers le vidage · ' + S, c: TRJ.vidage.c};
+  const has = k => rec.marks.some(m => m.type === k), w = MW(rec.kind), k2 = kind2Of(rec);
+  const ds = dumpSite(rec, has('end') ? 'dumpEnd' : 'dumpMid'), S = ds ? ' · ' + SITE[ds].l : '';
+  if (has('dumpEnd') || (has('end') && !w.d)) return {l: 'Retour ' + w.at, c: TRJ.retour.c};
+  if (has('end')) return {l: 'En route vers ' + w.d.the + S, c: TRJ.vidage.c};
   if (has('start2')) return {l: '2e tour en cours' + (k2 !== rec.kind ? ' · ' + KINDS[k2].tag : ''), c: PH.tour2.c};
   if (has('dumpMid')) return {l: 'Retour en tournée', c: TRJ.retour.c};
-  if (has('end1')) return {l: 'En route vers le vidage · ' + S, c: TRJ.vidage.c};
+  if (has('end1')) return w.d ? {l: 'En route vers ' + w.d.the + S, c: TRJ.vidage.c} : {l: 'Entre les deux tours', c: TRJ.retour.c};
   if (has('start1')) return {l: 'Tournée en cours', c: PH.tour1.c};
   return {l: 'En route vers la tournée', c: TRJ.aller.c};
 }
 function stepBtn(k, primary) {
-  const two = rec.marks.some(m => m.type === 'start2'), S = SITE[siteOf(rec.kind)].full, S2 = SITE[dumpSite(rec, 'dumpEnd')].full, ok = otherKind(rec.kind);
+  const w = MW(rec.kind), D = w.d || DUMPW.vidage, two = rec.marks.some(m => m.type === 'start2'), s1 = siteOf(rec.kind), s2 = dumpSite(rec, 'dumpEnd'), ok = otherKind(rec.kind);
   const T = {
-    start1: ['Début de la tournée', 'Au premier bac'],
-    end1: ['Fin du 1er tour – vidage', 'Facultatif : vidage au milieu, puis 2e tour'],
-    dumpMid: ['Vidage fait', S + ' · ensuite le 2e tour'],
-    end: ['Fin de la tournée', (two ? 'Fin du 2e tour' : 'Dernier bac') + ' · direction le vidage'],
+    start1: ['Début de la tournée', w.m.first],
+    end1: w.d ? ['Fin du 1er tour – ' + D.n, 'Facultatif : ' + D.n + ' au milieu, puis 2e tour'] : ['Fin du 1er tour', 'Facultatif : pause, puis 2e tour'],
+    dumpMid: [D.done, (s1 ? SITE[s1].full + ' · ' : '') + 'ensuite le 2e tour'],
+    end: ['Fin de la tournée', (two ? 'Fin du 2e tour' : w.m.last) + (w.d ? ' · direction ' + D.the : ' · retour ' + w.at)],
     start2: ['Début du 2e tour', 'Même type : ' + KINDS[rec.kind].l],
-    start2x: ['2e tour en ' + KINDS[ok].l, 'Le 2e tour change de type · vidage final à ' + SITE[siteOf(ok)].l],
-    dumpEnd: ['Vidage fait', S2 + ' · ensuite retour à la boîte'],
-    back: ['Arrivé à la boîte', 'Termine et enregistre la tournée']
+    start2x: ['2e tour en ' + KINDS[ok].l, 'Le 2e tour change de type' + (w.d && siteOf(ok) ? ' · ' + D.n + ' final à ' + SITE[siteOf(ok)].l : '')],
+    dumpEnd: [D.done, (s2 ? SITE[s2].full + ' · ' : '') + 'ensuite retour ' + w.at],
+    back: ['Arrivé ' + w.at, 'Termine et enregistre la tournée']
   }[k];
   return `<button class="btn ${k === 'back' ? 'g' : primary ? 'y' : 'soft'}" data-step="${k}"><span>${esc(T[0])}<small>${esc(T[1])}</small></span></button>`;
 }
@@ -1586,7 +1666,7 @@ function paintStage() {
 $('#stOpts').onclick = e => { const b = e.target.closest('[data-step]'); if (b) doStep(b.dataset.step) };
 async function doStep(k, siteForced) {
   if (k === 'back') {
-    if (!await confirmBox('Retour à la boîte ?', 'La tournée sera terminée et enregistrée.', 'Terminer', 'g')) return;
+    if (!await confirmBox('Retour ' + MW(rec.kind).at + ' ?', 'La tournée sera terminée et enregistrée.', 'Terminer', 'g')) return;
     return finishRec();
   }
   const seg = rec.segments[rec.segments.length - 1], l = seg && seg[seg.length - 1];
@@ -1597,16 +1677,16 @@ async function doStep(k, siteForced) {
   if (p) { m.lat = +p[0].toFixed(6); m.lng = +p[1].toFixed(6) }
   if (k === 'dumpMid' || k === 'dumpEnd') { // le lieu vient du type de tournée : pas de question
     const site = siteForced || dumpSite(rec, k);
-    m.site = site; if (p) learnSite(site, p); drawSites();
+    if (site) { m.site = site; if (p) learnSite(site, p); drawSites() }
   }
   rec.marks.push(m); persistRec(); redrawRec(); paintRec();
-  const say1 = SITE[m.site || dumpSite(rec, k === 'end' ? 'dumpEnd' : 'dumpMid')].say;
-  const msg = {start1: 'Début de la tournée', end1: 'Fin du premier tour. Direction ' + say1, dumpMid: 'Vidage noté. Retour en tournée', start2: k2 ? 'Début du deuxième tour, en ' + KINDS[k2].l : 'Début du deuxième tour', end: 'Fin de la tournée. Direction ' + say1, dumpEnd: 'Vidage noté. Retour à la boîte'}[k];
+  const w = MW(rec.kind), D = w.d || DUMPW.vidage, sk = m.site || dumpSite(rec, k === 'end' ? 'dumpEnd' : 'dumpMid'), say1 = sk ? SITE[sk].say : w.base;
+  const msg = {start1: 'Début de la tournée', end1: w.d ? 'Fin du premier tour. Direction ' + say1 : 'Fin du premier tour', dumpMid: D.noted + '. Retour en tournée', start2: k2 ? 'Début du deuxième tour, en ' + KINDS[k2].l : 'Début du deuxième tour', end: w.d ? 'Fin de la tournée. Direction ' + say1 : 'Fin de la tournée. Retour ' + w.at, dumpEnd: D.noted + '. Retour ' + w.at}[k];
   toast(msg); say(msg);
 }
 $('#stUndo').onclick = async () => {
   const m = sortedMarks(rec), last = m[m.length - 1]; if (!last) return;
-  if (!await confirmBox('Annuler la dernière étape ?', `« ${MK[last.type].l} » sera retirée.`, 'Annuler l\'étape', 'g')) return;
+  if (!await confirmBox('Annuler la dernière étape ?', `« ${mkL(last.type, rec.kind)} » sera retirée.`, 'Annuler l\'étape', 'g')) return;
   rec.marks.splice(rec.marks.indexOf(last), 1); persistRec(); redrawRec(); paintStage(); toast('Étape annulée');
 };
 function paintRec() {
@@ -1620,7 +1700,7 @@ function paintRec() {
   b.innerHTML = `<svg viewBox="0 0 24 24">${rec.running ? ICO.pause : ICO.play}</svg>`;
   b.setAttribute('aria-label', !started ? 'Démarrer' : rec.running ? 'Pause' : 'Reprendre');
   $('#bNote').disabled = !started; $('#bStop').disabled = !started;
-  const coll = isColl(started ? rec.kind : setupKind); $('#bNote').lastChild.textContent = coll ? '+ Bac' : '+ Consigne'; $('#rNotesW').lastChild.textContent = coll ? ' bac(s)' : ' consigne(s)';
+  const k0 = started ? rec.kind : setupKind, coll = isColl(k0), w = MW(k0); $('#bNote').lastChild.textContent = coll ? '+ ' + w.Stop : '+ Consigne'; $('#rNotesW').lastChild.textContent = coll ? ' ' + w.stop + '(s)' : ' consigne(s)';
   paintStage(); tickRec(); placeFab();
 }
 $('#bPlay').onclick = () => {
@@ -1646,15 +1726,17 @@ $('#bStop').onclick = async () => {
 let nearSite = null;
 function checkSites(pt) {
   if (!rec || !rec.running || modalOpen) return;
+  const D = MW(rec.kind).d; if (!D) return;
   const n = nextSteps(), want = n.includes('dumpMid') || n.includes('end1') ? 'dumpMid' : n.includes('dumpEnd') ? 'dumpEnd' : null;
-  for (const k of [siteOf(rec.kind), siteOf(rec.kind) === 'OM' ? 'CS' : 'OM']) {
+  const s0 = siteOf(rec.kind), list = [s0].concat(MET(rec.kind).sites.filter(x => x !== s0)).filter(Boolean);
+  for (const k of list) {
     const s = siteLL(k); if (!s) continue;
     const d = dist(s, pt);
     if (d > 300 && nearSite === k) nearSite = null;
     if (d < 150 && want && nearSite !== k) {
       nearSite = k;
-      say('Vidage à ' + SITE[k].say + ' ?');
-      modal(`<h3>Vidage à ${esc(SITE[k].l)} ?</h3><p>Tu es arrivé ${k === 'OM' ? 'à l\'incinérateur' : 'à Altriane'}. Noter le ${want === 'dumpMid' ? 'vidage du milieu de tournée' : 'vidage final'} ?</p>${btns('Oui, noter le vidage')}`).then(r => { if (r === 'ok' && rec) doStep(want, k) });
+      say(D.N + ' à ' + SITE[k].say + ' ?');
+      modal(`<h3>${esc(D.N)} : ${esc(SITE[k].l)} ?</h3><p>Tu es arrivé près de ${esc(SITE[k].say)}. Noter ${esc(D.the)} ${want === 'dumpMid' ? 'du milieu de tournée' : 'de fin de tournée'} ?</p>${btns('Oui, noter')}`).then(r => { if (r === 'ok' && rec) doStep(want, k) });
       return;
     }
   }
@@ -1829,10 +1911,10 @@ function renderFilters() {
 $('#filters').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; drawTour(cur, filter); renderFilters(); renderSteps(); fit(filter === 'all' ? flat(cur) : partRaw(cur, filter)) };
 $('#vKind').onclick = async () => {
   if (lockedT(cur)) return;
-  const r = await modal(`<h3>Type de collecte</h3><div class="choice">${Object.keys(KINDS).map(k => `<button class="btn ${cur.kind === k ? 'y' : 'soft'}" data-act="${k}">${kindBadge(k)}${esc(KINDS[k].l)}<small style="margin-left:auto">${esc(SITE[siteOf(k)].l)}</small></button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
+  const M = MET(cur.kind), r = await modal(`<h3>${esc(M.kl || 'Type de tournée')}</h3><div class="choice">${M.kinds.map(k => `<button class="btn ${cur.kind === k ? 'y' : 'soft'}" data-act="${k}">${kindBadge(k)}${esc(KINDS[k].l)}<small style="margin-left:auto">${siteOf(k) ? esc(SITE[siteOf(k)].l) : ''}</small></button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
   if (KINDS[r]) {
     cur.kind = r; for (const s of cur.marks) if (s.type === 'start2' && s.k2) s.k2 = otherKind(r); // le 2e tour garde « l'autre type »
-    for (const d of cur.marks) if (d.type === 'dumpMid' || d.type === 'dumpEnd') d.site = dumpSite(cur, d.type); refresh();
+    for (const d of cur.marks) if (d.type === 'dumpMid' || d.type === 'dumpEnd') { const x = dumpSite(cur, d.type); if (x) d.site = x; else delete d.site } refresh();
   }
 };
 function renderDay() {
@@ -1842,40 +1924,45 @@ function renderDay() {
   $('#dayInfo').textContent = marked ? nt2 + ' tour' + (nt2 > 1 ? 's' : '') : 'pas encore découpée';
   $('#frise').innerHTML = st.map(p => `<i style="flex:${Math.max(.004, (p.to - p.from) / total).toFixed(4)};background:${phCol(p)}"></i>`).join('');
   const m = sortedMarks(cur);
+  const w = MW(cur.kind), D = w.d, last = i => i === st.length - 1;
   const label = (p, i) => {
     if (p.k !== 'trajet') return nt2 > 1 ? PH[p.k].l : 'Tournée';
-    if (i === 0) return 'Boîte → tournée';
-    if (p.sub === 'vidage') { const dm = m.find(x => (x.type === 'dumpMid' || x.type === 'dumpEnd') && x.t >= p.from - 1); return 'Vers le vidage · ' + SITE[(dm && dm.site) || siteOf(cur.kind)].l }
-    if (p.sub === 'retour') return i === st.length - 1 ? 'Vidage → boîte' : 'Vidage → tournée';
-    return i === st.length - 1 ? 'Vidage et retour boîte' : 'Trajet';
+    if (i === 0) return w.Base + ' → tournée';
+    if (p.sub === 'vidage') {
+      if (!D) return last(i) ? 'Retour ' + w.at : 'Entre les deux tours';
+      const dm = m.find(x => (x.type === 'dumpMid' || x.type === 'dumpEnd') && x.t >= p.from - 1), sk = (dm && SITE[dm.site] && dm.site) || siteOf(cur.kind);
+      return 'Vers ' + D.the + (sk ? ' · ' + SITE[sk].l : '');
+    }
+    if (p.sub === 'retour') return (D ? D.N : 'Pause') + ' → ' + (last(i) ? w.Base.toLowerCase() : 'tournée');
+    return last(i) ? (D ? D.N + ' et retour ' + w.Base.toLowerCase() : 'Retour ' + w.at) : 'Trajet';
   };
   const clockAt = tm => { const x = m.find(y => Math.abs(y.t - tm) < 2 && y.clock); return x ? fmtClock(x.clock) : '' };
   $('#phases').innerHTML = st.map((p, i) => { const c = i === 0 ? fmtClock(cur.created) : clockAt(p.from); return `<div class="ph"><i style="background:${phCol(p)}"></i><div class="pl">${esc(label(p, i))}${c ? `<small>dès ${c}</small>` : ''}</div><span class="pv"><b class="num">${fmtH(p.to - p.from)}</b></span><span class="pv num">${fmtD(p.d)}</span></div>` }).join('');
 }
 function renderMarks() {
   const m = sortedMarks(cur);
-  $('#vMarks').innerHTML = m.map(x => `<div class="mk"><span class="mdot" style="background:${MK[x.type].c}">${esc(MK[x.type].s)}</span><div class="ml">${esc(MK[x.type].l)}${x.site ? ' – ' + esc(SITE[x.site].l) : ''}<small class="num">${x.clock ? fmtClock(x.clock) + ' · ' : ''}à ${fmtT(x.t)} de tournée</small></div><button data-delm="${cur.marks.indexOf(x)}" aria-label="Retirer cette étape">${ico('x')}</button></div>`).join('');
+  $('#vMarks').innerHTML = m.map(x => `<div class="mk"><span class="mdot" style="background:${MK[x.type].c}">${esc(MK[x.type].s)}</span><div class="ml">${esc(mkL(x.type, cur.kind))}${SITE[x.site] ? ' – ' + esc(SITE[x.site].l) : ''}<small class="num">${x.clock ? fmtClock(x.clock) + ' · ' : ''}à ${fmtT(x.t)} de tournée</small></div><button data-delm="${cur.marks.indexOf(x)}" aria-label="Retirer cette étape">${ico('x')}</button></div>`).join('');
 }
 $('#vMarks').onclick = async e => {
   const b = e.target.closest('[data-delm]'); if (!b) return;
   const x = cur.marks[+b.dataset.delm];
-  if (await confirmBox('Retirer cette étape ?', MK[x.type].l, 'Retirer', 'g')) { cur.marks.splice(+b.dataset.delm, 1); refresh() }
+  if (await confirmBox('Retirer cette étape ?', mkL(x.type, cur.kind), 'Retirer', 'g')) { cur.marks.splice(+b.dataset.delm, 1); refresh() }
 };
 $('#placeBtn').onclick = async () => {
   if (lockedT(cur)) return;
   if (rp.pts.length < 2) return;
   stopReplay(true);
   const p = rpAt(rp.t); rpDraw();
-  const r = await modal(`<h3>Placer une étape ici</h3><p>À ${fmtT(rp.t)} de tournée (le rond vert foncé sur la carte). Si l'étape existe déjà, elle est déplacée ici.</p><div class="choice">${MK_ORDER.map(k => `<button class="btn soft" data-act="${k}"><span class="mdot" style="background:${MK[k].c}">${esc(MK[k].s)}</span>${esc(MK[k].l)}${cur.marks.some(x => x.type === k) ? '<small style="margin-left:auto">déjà placée</small>' : ''}</button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
+  const r = await modal(`<h3>Placer une étape ici</h3><p>À ${fmtT(rp.t)} de tournée (le rond vert foncé sur la carte). Si l'étape existe déjà, elle est déplacée ici.</p><div class="choice">${MK_ORDER.filter(k => MW(cur.kind).d || !k.startsWith('dump')).map(k => `<button class="btn soft" data-act="${k}"><span class="mdot" style="background:${MK[k].c}">${esc(MK[k].s)}</span>${esc(mkL(k, cur.kind))}${cur.marks.some(x => x.type === k) ? '<small style="margin-left:auto">déjà placée</small>' : ''}</button>`).join('')}</div><button class="btn soft" data-act="cancel">Annuler</button>`);
   if (!MK[r]) return;
   const m = {type: r, t: Math.round(rp.t), lat: +p[0].toFixed(6), lng: +p[1].toFixed(6)};
   if (r === 'start2') { // 2e tour : même type ou l'autre (tournée mixte)
-    const ok = otherKind(cur.kind), c = await modal(`<h3>Type du 2e tour</h3><div class="choice"><button class="btn y" data-act="same">${kindBadge(cur.kind)}Même type : ${esc(KINDS[cur.kind].l)}</button><button class="btn soft" data-act="other">${kindBadge(ok)}${esc(KINDS[ok].l)}</button></div><button class="btn soft" data-act="cancel">Annuler</button>`);
+    const ok = otherKind(cur.kind), c = ok === cur.kind ? 'same' : await modal(`<h3>Type du 2e tour</h3><div class="choice"><button class="btn y" data-act="same">${kindBadge(cur.kind)}Même type : ${esc(KINDS[cur.kind].l)}</button><button class="btn soft" data-act="other">${kindBadge(ok)}${esc(KINDS[ok].l)}</button></div><button class="btn soft" data-act="cancel">Annuler</button>`);
     if (c !== 'same' && c !== 'other') return; if (c === 'other') m.k2 = ok;
   }
-  if (r === 'dumpMid' || r === 'dumpEnd') { const s = dumpSite(cur, r); m.site = s; learnSite(s, p) }
+  if (r === 'dumpMid' || r === 'dumpEnd') { const s = dumpSite(cur, r); if (s) { m.site = s; learnSite(s, p) } }
   cur.marks = cur.marks.filter(x => x.type !== r); cur.marks.push(m);
-  refresh(); toast(MK[r].l + ' placé');
+  refresh(); toast(mkL(r, cur.kind) + ' : placé');
 };
 // Remplaçant : tournée reçue d'un collègue. Ses étapes sont protégées (on peut quand même déverrouiller).
 const isRemp = t => !!(t && t.from && t.from !== myName());
@@ -1995,7 +2082,7 @@ function cleanTour(t, n = 0) {
   const o = {id: String(t.id || 't' + Date.now() + n), name: t.name.slice(0, 60), kind: normKind(t.kind), created: +t.created || Date.now(), distance: +t.distance || 0, activeMs: +t.activeMs || 0, pauseMs: +t.pauseMs || 0, streets: {},
     segments: t.segments.map(s => (Array.isArray(s) ? s : []).filter(p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p => [+p[0], +p[1], +p[2] || 0])),
     notes: (Array.isArray(t.notes) ? t.notes : []).filter(n => n && isFinite(n.lat) && isFinite(n.lng)).map(n => ({lat: +n.lat, lng: +n.lng, type: NT[n.type] ? n.type : 'autre', text: String(n.text || '').slice(0, 140), t: +n.t || 0, ...(n.at != null && isFinite(n.at) ? {at: +n.at} : {}), ...(n.by ? {by: String(n.by).slice(0, 30)} : {})})),
-    marks: (Array.isArray(t.marks) ? t.marks : []).filter(m => m && MK[m.type] && isFinite(m.t)).map(m => { const o = {type: m.type, t: +m.t}; if (isFinite(m.lat) && isFinite(m.lng)) { o.lat = +m.lat; o.lng = +m.lng } if (SITE[m.site]) o.site = m.site; if (+m.clock) o.clock = +m.clock; if (['OM', 'CS', 'COM', 'CCS'].includes(m.k2)) o.k2 = m.k2; return o })};
+    marks: (Array.isArray(t.marks) ? t.marks : []).filter(m => m && MK[m.type] && isFinite(m.t)).map(m => { const o = {type: m.type, t: +m.t}; if (isFinite(m.lat) && isFinite(m.lng)) { o.lat = +m.lat; o.lng = +m.lng } if (SITE[m.site]) o.site = m.site; if (+m.clock) o.clock = +m.clock; if (KINDS[m.k2]) o.k2 = m.k2; return o })};
   if (t.from) o.from = String(t.from).slice(0, 30);
   return o;
 }
@@ -2124,7 +2211,7 @@ async function askGuide(sim) {
   const parts = partsOf(cur).filter(k => k !== 'trajet');
   let part = 'all';
   if (cur.marks.length) {
-    const r = await modal(`<h3>Que veux-tu suivre ?</h3><div class="choice">${parts.map(k => `<button class="btn soft" data-act="${k}"><i style="background:${PH[k].c}"></i>${PH[k].l} seulement</button>`).join('')}<button class="btn soft" data-act="all"><i style="background:${PH.trajet.c}"></i>Tournée complète depuis la boîte</button></div><button class="btn soft" data-act="cancel">Annuler</button>`);
+    const r = await modal(`<h3>Que veux-tu suivre ?</h3><div class="choice">${parts.map(k => `<button class="btn soft" data-act="${k}"><i style="background:${PH[k].c}"></i>${PH[k].l} seulement</button>`).join('')}<button class="btn soft" data-act="all"><i style="background:${PH.trajet.c}"></i>Tournée complète depuis ${esc(MW(cur.kind).base)}</button></div><button class="btn soft" data-act="cancel">Annuler</button>`);
     if (!r || r === 'cancel') return; part = r;
   }
   fetchRoundabouts(cur); // en même temps que le calage : les ronds-points seront prêts au départ
@@ -2160,11 +2247,11 @@ function startGuide(part, sim) {
     for (let j = 1; j < ph.length; j++) {
       const to = ph[j].k, from = ph[j - 1].k, i = P.idxOfT(ph[j].from);
       const dm = m.find(x => (x.type === 'dumpMid' || x.type === 'dumpEnd') && x.t >= ph[j].from - 1);
-      const site = (dm && dm.site) || siteOf(cur.kind);
+      const w = MW(cur.kind), D = w.d, site = D ? ((dm && SITE[dm.site] && dm.site) || siteOf(cur.kind)) : null;
       if (to === 'trajet' && from === 'trajet') { // vidage fait : on repart (vers la tournée ou la boîte)
-        stages.push({i, to, txt: ph[j + 1] ? 'Vidage fait, retour en tournée' : 'Vidage fait, retour à la boîte', site: null}); continue;
+        stages.push({i, to, txt: (D ? D.done : 'C\'est reparti') + (ph[j + 1] ? ', retour en tournée' : ', retour ' + w.at), site: null}); continue;
       }
-      const txt = to === 'tour1' ? 'Début de la tournée' : to === 'tour2' ? 'Début du deuxième tour' : (from === 'tour1' && ph.some(p => p.k === 'tour2') ? 'Fin du premier tour' : 'Fin de la tournée') + ', direction ' + SITE[site].say;
+      const txt = to === 'tour1' ? 'Début de la tournée' : to === 'tour2' ? 'Début du deuxième tour' : (from === 'tour1' && ph.some(p => p.k === 'tour2') ? 'Fin du premier tour' : 'Fin de la tournée') + (site ? ', direction ' + SITE[site].say : ph[j + 1] ? '' : ', retour ' + w.at);
       stages.push({i, to, txt, site: to === 'trajet' ? site : null});
     }
   }
@@ -2229,7 +2316,7 @@ function setArrow(rot) { $('#arrow svg').style.transform = `rotate(${rot}deg)` }
 function showDumpBtn(site) {
   guide.dumpSite = site;
   const b = $('#gDump');
-  if (!site || !siteLL(site)) { b.hidden = true; return }
+  if (!site || !SITE[site] || !siteLL(site)) { b.hidden = true; return }
   b.hidden = false; b.innerHTML = `${ico('truck')}Itinéraire vers ${esc(SITE[site].l)}`; $('#s-guide').classList.remove('min'); placeFab();
 }
 $('#gDump').onclick = () => { if (guide && guide.dumpSite && siteLL(guide.dumpSite)) routeTo(siteLL(guide.dumpSite), 'Vers ' + SITE[guide.dumpSite].l) };
@@ -2337,7 +2424,8 @@ function onGuideFix(p) {
       if (g.part !== 'all') {
         const endP = phases(cur).filter(q => q.k === g.part).slice(-1)[0].to;
         const dm = sortedMarks(cur).find(x => (x.type === 'dumpMid' || x.type === 'dumpEnd') && x.t >= endP - 1);
-        const site = (dm && dm.site) || siteOf(cur.kind); showDumpBtn(site); say(endTxt + ' Direction ' + SITE[site].say);
+        const site = MW(cur.kind).d ? ((dm && SITE[dm.site] && dm.site) || siteOf(cur.kind)) : null;
+        if (site) { showDumpBtn(site); say(endTxt + ' Direction ' + SITE[site].say) } else say(endTxt);
       } else say(endTxt);
     }
     placeFab(); return;
@@ -2382,6 +2470,7 @@ addEventListener('offline', () => toast('Pas de réseau : l\'appli continue de m
 addEventListener('online', () => toast('Réseau revenu'));
 
 /* ---------- démarrage ---------- */
+applyMetier();
 const pending = load(CUR, null);
 if (pending && Array.isArray(pending.segments)) { rec = pending; openRec(); toast('Tournée en cours reprise') }
 else goHome();
